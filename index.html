@@ -850,6 +850,12 @@
     .income-row:last-child { border-bottom: none; }
 
 
+    /* No sideways movement on phones */
+    html, body { overflow-x: clip; overscroll-behavior-x: none; }
+    .btn-row .mini-btn { white-space: normal; text-align: left; }
+    .tx-title, .tx-meta, .rem-title, .rem-sub, .mgr-cat-name, .cat-name { overflow-wrap: anywhere; }
+    canvas { max-width: 100%; }
+
     /* ===== v4: last-7-days card, wait list, budget alerts ===== */
     .wk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .wk-top .big { font-size: 1.4rem; font-weight: 800; }
@@ -1841,8 +1847,8 @@
       out.mbStamp = st;
 
       out.archivedMeta = {
-        sections: Object.assign({}, C.archivedMeta.sections, L.archivedMeta.sections),
-        categories: Object.assign({}, C.archivedMeta.categories, L.archivedMeta.categories)
+        sections: Object.assign({}, L.archivedMeta.sections, C.archivedMeta.sections),
+        categories: Object.assign({}, L.archivedMeta.categories, C.archivedMeta.categories)
       };
       out.lastBackupAt = Math.max(Number(L.lastBackupAt) || 0, Number(C.lastBackupAt) || 0);
       out.updatedAt = Math.max(Number(L.updatedAt) || 0, Number(C.updatedAt) || 0);
@@ -4304,7 +4310,9 @@
         // Real-time listener. The first snapshot is also the initial sync.
         // Works offline too: entries stay on the device and are merged when the internet returns.
         const myRef = docRef;
-        unsubscribeSnapshot = docRef.onSnapshot(s => {
+        // includeMetadataChanges: without it Firestore stays silent when the server only confirms the
+        // cached copy, and the status would stay on "Syncing..." although everything is up to date.
+        unsubscribeSnapshot = docRef.onSnapshot({ includeMetadataChanges: true }, s => {
           if (myRef !== docRef || s.metadata.hasPendingWrites) return;
           const fromServer = !s.metadata.fromCache;
           if (!s.exists) {
