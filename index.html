@@ -850,6 +850,198 @@
     .income-row:last-child { border-bottom: none; }
 
 
+    /* v5: compact phone header (one line), overview card, self-filling expense form */
+    @media (max-width: 600px) {
+      .topbar { flex-wrap: nowrap; padding: 8px 12px; gap: 6px; }
+      .brand { display: none; }
+      .month-nav { padding: 2px 4px; gap: 2px; }
+      .month-label { min-width: 72px; font-size: 0.85rem; }
+      .header-actions { gap: 6px; min-width: 0; }
+      .sync-pill { min-width: 0; padding: 5px 8px; }
+      #syncText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .header-actions .icon-btn { flex: 0 0 auto; }
+      .container { padding: 12px; }
+    }
+    .ov { padding: 14px 16px; margin-bottom: 12px; }
+    .ov .t { font-size: 0.82rem; color: #cbd5e1; font-weight: 600; }
+    .ov .n { font-size: 2rem; font-weight: 800; line-height: 1.2; color: #5eead4; }
+    .ov .n.bad { color: #fca5a5; }
+    .ov .bar { height: 6px; border-radius: 6px; background: #334155; overflow: hidden; margin: 8px 0 10px; }
+    .ov .bar i { display: block; height: 100%; background: #2dd4bf; }
+    .ov .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ov .three span { display: block; font-size: 0.74rem; color: #94a3b8; }
+    .ov .three b { font-size: 0.98rem; }
+    .ov .row { display: flex; gap: 8px; margin-top: 12px; }
+    .ov .row button { flex: 1; min-height: 36px; border-radius: 10px; border: 1px solid #475569; background: transparent; color: #f1f5f9; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .sec-tools { display: flex; justify-content: space-between; align-items: center; margin: 2px 2px 8px; font-size: 0.86rem; font-weight: 700; }
+    .sec-bar { height: 4px; background: var(--border); }
+    .sec-bar i { display: block; height: 100%; }
+    #sectionsContainer .section-card { margin-bottom: 8px; }
+    .auto-cat { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface-2); }
+    .auto-cat .hint { font-size: 0.82rem; color: var(--muted); }
+    .auto-cat .got { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .auto-cat .got strong { font-size: 1rem; }
+    .auto-cat .got small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .auto-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .auto-chips button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+    /* Overview order on phones: summary, quick add, sections, then the 7-day card and wait list */
+    #view-dashboard.active { display: flex; flex-direction: column; }
+    .dash-side, .dash-main { display: contents; }
+    #view-dashboard > * > * { min-width: 0; }
+    .dash-main > * { order: 1; }
+    #weekCard, #wishCard { order: 2; }
+    #weekCard { margin-top: 6px; }
+    .cat-row .cat-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-top > div:first-child { min-width: 0; flex: 1; }
+    .cat-nums { flex-shrink: 0; }
+
+    @media (max-width: 899px) {
+      /* + sits in the middle of the bottom bar, so it no longer covers amounts */
+      .bottom-nav { grid-template-columns: 1fr 1fr 64px 1fr 1fr; }
+      .bottom-nav > :nth-child(3) { grid-column: 4; }
+      .fab { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: 56px; height: 56px; }
+    }
+    @media (min-width: 900px) {
+      /* Tablet / laptop: menu on the left, the full width is used */
+      body:not(.watch-mode) { padding-left: 96px; padding-bottom: 24px; }
+      .bottom-nav { top: 0; right: auto; width: 96px; grid-template-columns: 1fr; align-content: start; gap: 10px; padding: 84px 6px 12px; border-top: none; border-right: 1px solid var(--border); }
+      .container { max-width: 1760px; padding: 18px 24px; }
+      .topbar { padding: 12px 24px; }
+      .fab { right: 28px; bottom: 28px; }
+      #view-dashboard.active { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 18px; align-items: start; }
+      .dash-side, .dash-main { display: block; min-width: 0; }
+      .dash-side { position: sticky; top: 78px; max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: thin; }
+      #ovDetails { grid-template-columns: 1fr; }
+      .quick-bar { flex-wrap: wrap; overflow: visible; }
+      #view-graphs.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+      .chart-card { margin-bottom: 0; }
+      .section-card, .day-group { break-inside: avoid; }
+    }
+    @media (min-width: 1200px) {
+      #sectionsContainer, #dailyListContainer { columns: 2; column-gap: 14px; }
+    }
+    @media (min-width: 1700px) {
+      #sectionsContainer { columns: 3; }
+    }
+
+    /* ===== v6: one consistent look (phone, tablet, laptop). The watch has its own styles. ===== */
+    :root { --bg: #f3f5f7; --border: #e3e8ee; --shadow: 0 1px 2px rgba(15,23,42,.05); --on-primary: #ffffff; --radius: 18px; }
+    body.dark { --bg: #0a0f17; --surface: #141c28; --surface-2: #0f1620; --border: #243040; --muted: #9aa8ba; --primary: #2dd4bf; --shadow: none; --on-primary: #04302b; }
+    body { transition: none; -webkit-font-smoothing: antialiased; }
+    .amt, .n, .big, .big-num, .cat-nums, .ov b, .wk-line strong, .tx-amt { font-variant-numeric: tabular-nums; }
+    .icon-btn svg { width: 19px; height: 19px; }
+    .icon-btn { width: 38px; height: 38px; }
+    .nav-btn .ico svg { width: 23px; height: 23px; display: block; }
+    .nav-btn { min-height: 48px; justify-content: center; }
+    .fab svg { width: 28px; height: 28px; }
+    .fab { color: var(--on-primary); box-shadow: 0 6px 16px rgba(13,148,136,.35); }
+    .month-nav button { width: 34px; height: 34px; }
+    .btn { min-height: 44px; border-radius: 12px; color: var(--on-primary); }
+    .btn.secondary { color: var(--text); }
+    .btn.danger { color: #fff; background: #dc2626; }
+    .btn.sm { min-height: 38px; }
+    .btn.del-btn { background: transparent; color: var(--danger); margin-right: auto; padding-left: 4px; }
+    .mini-btn { min-height: 34px; padding: 6px 12px; border-radius: 10px; }
+    .mini-btn.primary { color: var(--on-primary); }
+    .btn:active, .mini-btn:active, .chip:active, .icon-btn:active, .fab:active, .day-row:active, .day-head:active, .section-header:active, .auto-chips button:active { opacity: .65; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    input, select, textarea { min-height: 46px; border-radius: 12px; }
+    input[type="checkbox"] { min-height: 0; }
+    .chip { padding: 10px 14px; box-shadow: none; }
+
+    .hero-card.ov { background: #0f2f33; border-radius: 22px; padding: 18px; }
+    body.dark .hero-card.ov { background: #10292e; }
+    .ov .n { font-size: 2.35rem; letter-spacing: -.02em; }
+    .ov .bar { background: rgba(255,255,255,.14); }
+    .ov .three span, .ov .t { color: #a9c4c6; }
+    .ov .row button { min-height: 42px; border: none; border-radius: 12px; background: rgba(255,255,255,.1); }
+
+    .sec-ico { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; font-size: 1.05rem; flex: 0 0 auto; }
+    .section-title { gap: 12px; min-width: 0; line-height: 1.25; }
+    .chev { display: inline-block; width: 8px; height: 8px; margin: 0 3px 3px 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: .6; }
+    .chev.up { transform: rotate(225deg); margin-bottom: -2px; }
+
+    .day-search { display: flex; gap: 8px; margin-bottom: 10px; }
+    .day-search input { flex: 1; min-width: 0; }
+    .filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .day-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+    .day-head, .day-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .day-head { justify-content: space-between; min-height: 58px; padding: 10px 14px; }
+    .day-head b { font-size: .98rem; }
+    .day-head small, .day-row small { display: block; color: var(--muted); font-size: .78rem; font-weight: 500; }
+    .day-head .amt { font-weight: 800; white-space: nowrap; }
+    .day-row { padding: 9px 14px; min-height: 54px; border-top: 1px solid var(--border); }
+    .day-row .mid { flex: 1; min-width: 0; }
+    .day-row b { font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+    .day-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .day-row .amt { font-weight: 700; white-space: nowrap; }
+
+    @media (max-width: 899px) {
+      .day-search + .filter-row { display: none; }
+      .filters-open .filter-row { display: grid; grid-template-columns: 1fr 1fr; }
+      .filters-open .filter-row input { grid-column: 1 / -1; }
+    }
+    @media (min-width: 900px) {
+      #filterBtn { display: none; }
+      .day-card { break-inside: avoid; }
+      .nav-btn { border-radius: 14px; padding: 8px 4px; }
+      .nav-btn.active { background: var(--surface-2); }
+    }
+    @media (max-width: 639px) {
+      .modal-backdrop { padding: 0; }
+      .modal { border-radius: 22px 22px 0 0; max-width: none; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+      #txForm .btn-row .btn[type="submit"] { flex: 1; }
+    }
+
+    .times { color: var(--primary); font-weight: 800; }
+    .day-row.sub { padding-left: 30px; background: var(--surface-2); }
+    .nudge { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: .86rem; }
+    .nudge .nb { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* Settings: a short menu; each item opens on its own */
+    .set-group { font-size: .8rem; font-weight: 700; color: var(--muted); margin: 18px 6px 8px; }
+    #setMenu > .set-group:first-child { margin-top: 4px; }
+    .set-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .set-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 14px; background: none; border: none; border-top: 1px solid var(--border); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+    .set-item:first-child { border-top: none; }
+    .set-item .mid { flex: 1; min-width: 0; }
+    .set-item b { display: block; font-size: .95rem; font-weight: 600; }
+    .set-item small { display: block; color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .set-item small.bad { color: var(--warning); }
+    .chev.side { transform: rotate(-45deg); margin: 0; }
+    .chev.back { transform: rotate(135deg); margin: 0 6px 0 4px; }
+    .set-item:active, .set-back:active { opacity: .65; }
+    .set-panel { display: none; }
+    .set-panel.open { display: block; }
+    .set-panel h3 { font-size: 1.15rem; }
+    .set-back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px 0 2px; margin-bottom: 4px; background: none; border: none; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+    .set-note { font-size: .86rem; color: var(--muted); margin-top: 6px; }
+    .set-more { margin-top: 18px; border-top: 1px solid var(--border); }
+    .set-more summary { min-height: 46px; display: flex; align-items: center; color: var(--muted); font-size: .88rem; font-weight: 600; cursor: pointer; }
+    .set-more summary::before { content: "›"; margin-right: 8px; font-size: 1.1rem; }
+    .set-more[open] summary::before { transform: rotate(90deg); }
+    .set-save { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .set-save { background: var(--surface); padding: 10px 0; margin: 6px 0 -8px; bottom: calc(66px + env(safe-area-inset-bottom)); }
+    .set-save .btn { width: 100%; }
+    .budget-edit-row > div { min-width: 0; }
+    .budget-edit-row > div > div:not(.budget-hint) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mgr-sec-head { padding: 6px 12px; min-height: 54px; }
+    .mgr-sec-title { min-height: 42px; }
+    .mgr-sec-actions { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+    @media (max-width: 899px) {
+      #setPanels { display: none; }
+      #view-settings.detail #setMenu { display: none; }
+      #view-settings.detail #setPanels { display: block; }
+    }
+    @media (min-width: 900px) {
+      #view-settings.active { display: grid; grid-template-columns: 350px minmax(0, 760px); gap: 20px; align-items: start; }
+      #setMenu { position: sticky; top: 78px; }
+      .set-back { display: none; }
+      .set-item.on { background: var(--surface-2); }
+      .set-save { bottom: 0; }
+    }
+
     /* No sideways movement on phones */
     html, body { overflow-x: clip; overscroll-behavior-x: none; }
     .btn-row .mini-btn { white-space: normal; text-align: left; }
@@ -951,26 +1143,43 @@
 
   <!-- FULL APP: Top Bar -->
   <header class="topbar">
-    <div class="brand">💰 Expense Tracker</div>
+    <div class="brand">💰<span class="brand-name">Expense Tracker</span></div>
     <div class="month-nav">
       <button id="prevMonthBtn" title="Previous Month">‹</button>
       <div class="month-label" id="monthLabel">Nov 2026</div>
       <button id="nextMonthBtn" title="Next Month">›</button>
     </div>
     <div class="header-actions">
-      <button class="sync-pill" id="syncBadge" onclick="switchTab('settings')">
+      <button class="sync-pill" id="syncBadge" onclick="openSetting('sync')">
         <span class="dot" id="syncDot"></span>
         <span id="syncText">Connecting...</span>
       </button>
-      <button class="icon-btn" onclick="toggleWatchMode(true)" title="Galaxy Watch Tile Mode">⌚</button>
-      <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode">🌙</button>
+      <button class="icon-btn" onclick="toggleWatchMode(true)" title="Galaxy Watch Tile Mode" aria-label="Watch view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5V12l1.5 1M9 6.8 9.6 3h4.8l.6 3.8M9 17.2l.6 3.8h4.8l.6-3.8"/></svg></button>
+      <button class="icon-btn" id="themeBtn" title="Toggle Dark Mode" aria-label="Light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.5 6.5 0 0 0 20 14.2z"/></svg></button>
     </div>
   </header>
 
   <main class="container">
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="view active">
-      <div class="summary-grid">
+      <div class="dash-side">
+      <div class="card hero-card ov">
+        <div class="t" id="ovTitle">You can spend today</div>
+        <div class="n" id="ovBig">₹0</div>
+        <div class="bar"><i id="ovBar" style="width:0"></i></div>
+        <div class="three">
+          <div><span>Spent today</span><b id="ovToday">₹0</b></div>
+          <div><span>Core left</span><b id="ovLeft">₹0</b></div>
+          <div><span>Month total</span><b id="ovMonth">₹0</b></div>
+        </div>
+        <div class="row">
+          <button onclick="openIncomeModal()">+ Income</button>
+          <button id="ovMoreBtn" onclick="toggleOverviewDetails()">Details ▾</button>
+        </div>
+      </div>
+      <div id="wishReadyBanner"></div>
+
+      <div class="summary-grid" id="ovDetails" style="display:none;">
         <div class="card hero-card">
           <div class="label">Core Essentials Remaining</div>
           <div class="big-num" id="coreRemaining">₹0</div>
@@ -1007,15 +1216,10 @@
 
       <!-- Firebase-Synced Upcoming Renewals / Bills Banner -->
       <div id="remindersBannerContainer"></div>
-
-      <!-- Dynamic 1-Tap Quick Add Presets -->
-      <div class="quick-bar" id="quickBar"></div>
-
       <!-- Last 7 days compared with the 7 days before -->
       <div class="card" id="weekCard" style="margin-bottom:14px;"></div>
-
       <!-- Wait list: park a purchase for a day before deciding -->
-      <div class="card" style="margin-bottom:14px;">
+      <div class="card" id="wishCard" style="margin-bottom:14px;">
         <div class="wk-top">
           <strong>🛑 Wait List</strong>
           <span id="wishSaved" class="text-success" style="font-size:0.84rem;font-weight:700;"></span>
@@ -1028,16 +1232,25 @@
         </form>
         <div id="wishList"></div>
       </div>
+      </div>
+      <div class="dash-main">
+      <!-- Dynamic 1-Tap Quick Add Presets -->
+      <div class="quick-bar" id="quickBar"></div>
 
       <!-- All Active Sections Rendered Dynamically -->
+      <div class="sec-tools"><span>Sections</span><button class="mini-btn" id="secAllBtn" onclick="toggleAllSections()">Open all</button></div>
       <div id="sectionsContainer"></div>
+      </div>
     </section>
 
     <!-- TAB 2: DAILY LOG -->
     <section id="view-daily" class="view">
       <div class="card" style="margin-bottom: 14px;">
+        <div class="day-search">
+          <input type="text" id="searchInput" placeholder="Search item or category" oninput="renderDaily()" />
+          <button class="btn secondary" id="filterBtn" onclick="this.closest('.card').classList.toggle('filters-open')">Filters</button>
+        </div>
         <div class="filter-row">
-          <input type="text" id="searchInput" placeholder="Search item, note, category..." oninput="renderDaily()" />
           <select id="sectionFilter" onchange="renderDaily()">
             <option value="all">All Sections</option>
           </select>
@@ -1052,7 +1265,10 @@
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:var(--muted);">
           <span id="dailyFilterCount">0 transactions</span>
-          <button class="mini-btn" onclick="clearFilters()">Clear Filters</button>
+          <span style="display:flex;gap:6px;">
+            <button class="mini-btn" id="clearFiltersBtn" onclick="clearFilters()">Clear</button>
+            <button class="mini-btn" id="dayAllBtn" onclick="toggleAllDays()">Open all</button>
+          </span>
         </div>
       </div>
       <div id="dailyListContainer"></div>
@@ -1105,87 +1321,44 @@
 
     <!-- TAB 4: BUDGETS, CUSTOMIZE & CLOUD SYNC -->
     <section id="view-settings" class="view">
-      <!-- Firebase Sync Card -->
-      <div class="card" style="margin-bottom: 16px;">
-        <h3 style="margin-bottom: 6px;">☁️ Multi-Device Auto-Sync (Firebase Firestore)</h3>
-        <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;">
-          Auto-sync is pre-configured for <strong>expenses-tracker-90798</strong>. All devices using this GitHub Pages URL sync automatically in real time.
+      <div id="setMenu">
+        <div class="set-group">Money</div>
+        <div class="set-list">
+          <button class="set-item" data-open="budget" onclick="openSetting('budget')"><span class="sec-ico" style="background:#0d94882e;">🎯</span><span class="mid"><b>Budgets</b><small id="setSub-budget"></small></span><span class="chev side"></span></button>
+          <button class="set-item" data-open="sections" onclick="openSetting('sections')"><span class="sec-ico" style="background:#2563eb2e;">🗂️</span><span class="mid"><b>Sections & Categories</b><small id="setSub-sections"></small></span><span class="chev side"></span></button>
+          <button class="set-item" data-open="rem" onclick="openSetting('rem')"><span class="sec-ico" style="background:#d977062e;">🔔</span><span class="mid"><b>Reminders & EMIs</b><small id="setSub-rem"></small></span><span class="chev side"></span></button>
+        </div>
+        <div class="set-group">Devices</div>
+        <div class="set-list">
+          <button class="set-item" data-open="key" onclick="openSetting('key')"><span class="sec-ico" style="background:#7c3aed2e;">🔒</span><span class="mid"><b>Add a Device & Private Key</b><small id="setSub-key"></small></span><span class="chev side"></span></button>
+          <button class="set-item" data-open="sync" onclick="openSetting('sync')"><span class="sec-ico" style="background:#0284c72e;">☁️</span><span class="mid"><b>Cloud Sync</b><small id="setSub-sync"></small></span><span class="chev side"></span></button>
+          <button class="set-item" data-open="tiles" onclick="openSetting('tiles')"><span class="sec-ico" style="background:#db27772e;">🧩</span><span class="mid"><b>Watch Tiles</b><small id="setSub-tiles"></small></span><span class="chev side"></span></button>
+          <button class="set-item" data-open="watchlink" onclick="openSetting('watchlink')"><span class="sec-ico" style="background:#64748b2e;">⌚</span><span class="mid"><b>Watch View</b><small id="setSub-watchlink"></small></span><span class="chev side"></span></button>
+        </div>
+        <div class="set-group">Data</div>
+        <div class="set-list">
+          <button class="set-item" data-open="backup" onclick="openSetting('backup')"><span class="sec-ico" style="background:#0596692e;">💾</span><span class="mid"><b>Backup & Reset</b><small id="setSub-backup"></small></span><span class="chev side"></span></button>
+        </div>
+      </div>
+      <div id="setPanels">
+        <button class="set-back" onclick="closeSetting()"><span class="chev back"></span>Settings</button>
+      <div class="card set-panel" data-set="budget">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h3>Budgets, <span id="budgetEditorMonth">this month</span></h3>
+          <select id="budgetEditorSectionFilter" onchange="budgetDirty = false; renderBudgetEditor()" style="width:auto; min-width:190px; padding:7px 10px; font-size:0.84rem;"></select>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">
+          0 means no limit. A change applies from this month on; earlier months keep their old budgets.
         </p>
-        <div class="form-group">
-          <label>Sync ID (Keep identical across phone, tablet, laptop, and watch)</label>
-          <input type="text" id="syncDocIdInput" placeholder="e.g., rahul_expense_tracker_v1" />
-        </div>
-        <div class="form-group">
-          <label>Firebase Config JSON</label>
-          <textarea id="firebaseConfigInput" rows="6"></textarea>
-        </div>
-        <div class="btn-row">
-          <button class="btn" onclick="saveFirebaseSettings()">Reconnect & Sync</button>
-          <button class="btn secondary" onclick="forcePushCloud()">⬆️ Send My Entries Now</button>
-          <button class="btn secondary" onclick="forcePullCloud()">⬇️ Get Latest Now</button>
-          <button class="btn secondary" onclick="disconnectFirebase()">Disconnect</button>
+        <div id="budgetEditorList" oninput="budgetDirty = true"></div>
+        <div class="btn-row set-save">
+          <button class="btn" onclick="saveBudgets()">Save Budget Changes</button>
         </div>
       </div>
-
-      <!-- Watch Tile Shortcut Info -->
-      <div class="card" style="margin-bottom: 16px;">
-        <h3 style="margin-bottom: 6px;">⌚ Galaxy Watch Ultra Tile Link</h3>
-        <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 10px;">
-          Open this link in Samsung Internet on your Galaxy Watch Ultra and bookmark it to use with the Samsung Internet Bookmarks Tile:
-        </p>
-        <input type="text" id="watchUrlBox" readonly onclick="this.select()" style="font-size:0.8rem;" />
-        <div class="btn-row">
-          <button class="btn secondary" onclick="copyWatchUrl()">📋 Copy Watch URL</button>
-          <button class="btn" onclick="toggleWatchMode(true)">⌚ Preview Watch Mode</button>
-        </div>
-      </div>
-
-      <!-- NEW: Private Sync Key (security) -->
-      <div class="card" style="margin-bottom: 16px;" id="privateKeyCard">
-        <h3 style="margin-bottom: 6px;">🔒 Private Sync Key</h3>
-        <div id="privateKeyStatus" style="font-size: 0.84rem; margin-bottom: 10px;"></div>
-        <div id="privateKeyLinks" style="display:none;">
-          <div class="form-group">
-            <label>Phone / Tablet link (open once on each device)</label>
-            <input type="text" id="pkPhoneLink" readonly onclick="this.select()" style="font-size:0.78rem;" />
-          </div>
-          <div class="form-group">
-            <label>Watch link (open once on the watch, then bookmark it)</label>
-            <input type="text" id="pkWatchLink" readonly onclick="this.select()" style="font-size:0.78rem;" />
-          </div>
-          <div class="btn-row" style="margin-top:0;">
-            <button class="btn secondary sm" onclick="copyText('pkPhoneLink')">📋 Copy phone link</button>
-            <button class="btn secondary sm" onclick="copyText('pkWatchLink')">📋 Copy watch link</button>
-          </div>
-          <p style="font-size:0.76rem; color:var(--muted); margin-top:8px;">Keep these links private. Anyone with the link can see your data.</p>
-        </div>
-        <div class="btn-row">
-          <button class="btn" id="pkCreateBtn" onclick="createPrivateKey()">🔒 Create private key & move my data</button>
-        </div>
-      </div>
-
-      <!-- NEW: Customize Watch Tiles -->
-      <div class="card" style="margin-bottom: 16px;">
+      <div class="card set-panel" data-set="sections">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div>
-            <h3>🧩 Customize Watch Tiles</h3>
-            <p style="font-size: 0.82rem; color: var(--muted); margin-top:2px;">
-              Choose which tiles show on your watch and in what order. The first 6 are on the first screen. Set a 1-tap amount (e.g. Tea ₹20) or 0 to type the amount each time. Synced to all devices.
-            </p>
-          </div>
-          <button class="btn sm" onclick="openTileModal()">+ Add Tile</button>
-        </div>
-        <div id="watchTilesManagerList"></div>
-        <div class="btn-row" style="margin-top:8px;">
-          <button class="mini-btn" onclick="resetWatchTiles()">↺ Restore default tiles</button>
-        </div>
-      </div>
-
-      <!-- NEW: Manage Sections & Categories (Full Dynamic CRUD) -->
-      <div class="card" style="margin-bottom: 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div>
-            <h3>🗂️ Manage Sections & Categories</h3>
+            <h3>Sections & Categories</h3>
             <p style="font-size: 0.82rem; color: var(--muted); margin-top:2px;">
               Add, rename, reorder, or delete any section or category. Past transactions stay safely preserved.
             </p>
@@ -1200,27 +1373,10 @@
         </div>
         <div id="structureManagerList"></div>
       </div>
-
-      <!-- UPGRADED: Monthly Budget Editor for ALL Sections -->
-      <div class="card" style="margin-bottom: 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <h3>🎯 Edit Budgets for <span id="budgetEditorMonth">this month</span></h3>
-          <select id="budgetEditorSectionFilter" onchange="renderBudgetEditor()" style="width:auto; min-width:190px; padding:7px 10px; font-size:0.84rem;"></select>
-        </div>
-        <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 10px;">
-          Set a monthly limit (₹) for any category (0 = track without limit). A change applies to this month and the months after it; earlier months keep their old budgets. To edit another month, switch the month at the top. Synced to all devices.
-        </p>
-        <div id="budgetEditorList"></div>
-        <div class="btn-row">
-          <button class="btn" onclick="saveBudgets()">Save Budget Changes</button>
-        </div>
-      </div>
-
-      <!-- NEW: Synced Subscription & Renewal Reminders -->
-      <div class="card" style="margin-bottom: 16px;">
+      <div class="card set-panel" data-set="rem">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div>
-            <h3>🔔 Subscription & Renewal Reminders</h3>
+            <h3>Reminders & EMIs</h3>
             <p style="font-size: 0.82rem; color: var(--muted); margin-top:2px;">
               Synced via Firebase to all your devices. Get alerts before due dates & log renewals in 1 tap.
             </p>
@@ -1233,42 +1389,106 @@
         <div id="remindersSummaryBar" style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;"></div>
         <div id="remindersManagerList"></div>
       </div>
-
-      <!-- Backup & Export -->
-      <div class="card">
-        <h3 style="margin-bottom: 10px;">💾 Backup, Export & Reset</h3>
+      <div class="card set-panel" data-set="key" id="privateKeyCard">
+        <h3 style="margin-bottom: 6px;">Add a Device & Private Key</h3>
+        <div id="privateKeyStatus" style="font-size: 0.84rem; margin-bottom: 10px;"></div>
+        <div id="privateKeyLinks" style="display:none;">
+          <p class="set-note">To add a phone, tablet or laptop: copy the link, send it to yourself, and open it once on that device.</p>
+          <div class="btn-row">
+            <button class="btn" onclick="copyText('pkPhoneLink')">Copy phone / tablet link</button>
+            <button class="btn secondary" onclick="copyText('pkWatchLink')">Copy watch link</button>
+          </div>
+          <p class="set-note">Anyone with a link can see your data, so never share it or a screenshot of it.</p>
+        </div>
+        <details class="set-more" id="pkMore"><summary>Show links and key options</summary>
+          <div class="form-group"><label>Phone / tablet link</label><input type="text" id="pkPhoneLink" readonly onclick="this.select()" /></div>
+          <div class="form-group"><label>Watch link</label><input type="text" id="pkWatchLink" readonly onclick="this.select()" /></div>
+          <button class="btn secondary" id="pkCreateBtn" onclick="createPrivateKey()">Create private key & move my data</button>
+        </details>
+      </div>
+      <div class="card set-panel" data-set="sync">
+        <h3 style="margin-bottom: 6px;">Cloud Sync</h3>
+        <p class="set-note" id="setSyncState"></p>
         <div class="btn-row">
-          <button class="btn secondary" onclick="exportCSV()">📄 Export Current Month (CSV)</button>
-          <button class="btn secondary" onclick="exportJSON()">📦 Export Full Backup (JSON)</button>
-          <label class="btn secondary" style="cursor:pointer;">
-            📥 Import JSON
+          <button class="btn" onclick="forcePullCloud()">Get Latest Now</button>
+          <button class="btn secondary" onclick="forcePushCloud()">Send My Entries Now</button>
+        </div>
+        <details class="set-more"><summary>Technical settings</summary>
+          <div class="form-group">
+            <label>Sync ID (same on every device, keep it private)</label>
+            <input type="text" id="syncDocIdInput" placeholder="rk_..." autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label>Firebase Config JSON</label>
+            <textarea id="firebaseConfigInput" rows="5"></textarea>
+          </div>
+          <div class="btn-row">
+            <button class="btn secondary" onclick="saveFirebaseSettings()">Reconnect & Sync</button>
+            <button class="btn secondary" onclick="disconnectFirebase()">Disconnect</button>
+          </div>
+        </details>
+      </div>
+      <div class="card set-panel" data-set="tiles">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <h3>Watch Tiles</h3>
+            <p style="font-size: 0.82rem; color: var(--muted); margin-top:2px;">
+              Choose which tiles show on your watch and in what order. The first 6 are on the first screen. Set a 1-tap amount (e.g. Tea ₹20) or 0 to type the amount each time. Synced to all devices.
+            </p>
+          </div>
+          <button class="btn sm" onclick="openTileModal()">+ Add Tile</button>
+        </div>
+        <div id="watchTilesManagerList"></div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="mini-btn" onclick="resetWatchTiles()">↺ Restore default tiles</button>
+        </div>
+      </div>
+      <div class="card set-panel" data-set="watchlink">
+        <h3 style="margin-bottom: 6px;">Watch View</h3>
+        <p style="font-size: 0.84rem; color: var(--muted); margin-bottom: 10px;">
+          Open this link in Samsung Internet on your Galaxy Watch Ultra and bookmark it to use with the Samsung Internet Bookmarks Tile:
+        </p>
+        <input type="text" id="watchUrlBox" readonly onclick="this.select()" style="font-size:0.8rem;" />
+        <div class="btn-row">
+          <button class="btn secondary" onclick="copyWatchUrl()">📋 Copy Watch URL</button>
+          <button class="btn" onclick="toggleWatchMode(true)">⌚ Preview Watch Mode</button>
+        </div>
+      </div>
+      <div class="card set-panel" data-set="backup">
+        <h3 style="margin-bottom: 10px;">Backup & Reset</h3>
+        <p class="set-note" id="setBackupState"></p>
+        <div class="btn-row">
+          <button class="btn" onclick="exportJSON()">Download Full Backup</button>
+          <label class="btn secondary" style="cursor:pointer;">Restore From Backup
             <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
           </label>
-          <button class="btn danger" onclick="resetEntries()">🧹 Clear All Entries (Keep Setup)</button>
+          <button class="btn secondary" onclick="exportCSV()">Export This Month (CSV)</button>
         </div>
-        <p style="font-size:0.78rem; color:var(--muted); margin-top:10px;">
-          "Clear All Entries" first downloads a full backup, then asks you to type RESET. It removes expense and income entries on all devices, but keeps your sections, categories, budgets, reminders, wait list and watch tiles. You can undo it with Import JSON.
-        </p>
+        <details class="set-more"><summary>Clear all entries</summary>
+          <p class="set-note">Downloads a full backup first, then asks you to type RESET. It removes expense and income entries on all devices, but keeps your sections, categories, budgets, reminders, wait list and watch tiles. Restore From Backup brings them back.</p>
+          <button class="btn danger" onclick="resetEntries()">Clear All Entries (Keep Setup)</button>
+        </details>
+      </div>
       </div>
     </section>
   </main>
 
   <!-- Floating Add Button -->
-  <button class="fab" onclick="openAddModal()" title="Add Expense">+</button>
+  <button class="fab" onclick="openAddModal()" title="Add Expense" aria-label="Add expense"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">
-      <span class="ico">📊</span><span>Overview</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg></span><span>Overview</span>
     </button>
     <button class="nav-btn" id="nav-daily" onclick="switchTab('daily')">
-      <span class="ico">📅</span><span>Daily Log</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></svg></span><span>Daily Log</span>
     </button>
     <button class="nav-btn" id="nav-graphs" onclick="switchTab('graphs')">
-      <span class="ico">📈</span><span>Graphs</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></span><span>Graphs</span>
     </button>
     <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
-      <span class="ico">⚙️</span><span>Budget/Sync</span>
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span>Settings</span>
     </button>
   </nav>
 
@@ -1281,45 +1501,47 @@
       </div>
       <form id="txForm" onsubmit="saveTransaction(event)">
         <input type="hidden" id="txId" />
+        <div class="form-group">
+          <label>What did you buy?</label>
+          <input type="text" id="txNote" placeholder="e.g., paneer 100" autocomplete="off" oninput="onTxNoteInput()" />
+        </div>
         <div class="grid-2">
           <div class="form-group">
             <label>Amount (₹)</label>
-            <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="0" autofocus />
+            <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="0" oninput="txAuto.amountTyped = this.value !== ''" />
           </div>
           <div class="form-group">
             <label>Date</label>
             <input type="date" id="txDate" required />
           </div>
         </div>
-        <div class="form-group">
-          <label>Section</label>
-          <select id="txSection" onchange="populateCategoryDropdown()" required></select>
-        </div>
-        <div class="form-group">
-          <label>Category</label>
-          <div class="inline-add-row">
-            <select id="txCategory" required style="flex:1;"></select>
-            <button type="button" class="mini-btn" onclick="quickAddCategoryFromTxModal()" title="Create new category in this section">+ New</button>
-          </div>
-        </div>
-        <div class="grid-2">
+        <div class="auto-cat" id="txAutoBox"></div>
+        <div id="txManualCat" style="display:none;">
           <div class="form-group">
-            <label>Item / Note</label>
-            <input type="text" id="txNote" placeholder="e.g., Claude AI, Boro sabji, Tea" />
+            <label>Section</label>
+            <select id="txSection" onchange="txAuto.manual = true; populateCategoryDropdown(); renderAutoCat();"></select>
           </div>
           <div class="form-group">
-            <label>Payment Mode</label>
-            <select id="txMode">
-              <option value="UPI">UPI</option>
-              <option value="Cash">Cash</option>
-              <option value="Card">Card</option>
-              <option value="Auto-Debit">Auto-Debit / Bank</option>
-            </select>
+            <label>Category</label>
+            <div class="inline-add-row">
+              <select id="txCategory" style="flex:1;" onchange="txAuto.manual = true; renderAutoCat();"></select>
+              <button type="button" class="mini-btn" onclick="quickAddCategoryFromTxModal()" title="Create new category in this section">+ New</button>
+            </div>
           </div>
+        </div>
+        <div class="form-group">
+          <label>Payment Mode</label>
+          <select id="txMode" onchange="txAuto.modeTouched = true">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Auto-Debit">Auto-Debit / Bank</option>
+          </select>
         </div>
         <div class="btn-row" style="justify-content: flex-end;">
+          <button type="button" class="btn del-btn" id="txDeleteBtn" style="display:none;" onclick="deleteFromForm()">Delete</button>
           <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
-          <button type="submit" class="btn">Save Expense</button>
+          <button type="submit" class="btn">Save</button>
         </div>
       </form>
     </div>
@@ -1926,7 +2148,11 @@
     let state = loadLocalState();
     takeSnapshot();
     let currentMonth = getLocalYearMonth(new Date());
+    // Sections start closed; the ones you open stay open on this device
     let collapsedSections = {};
+    try { collapsedSections = JSON.parse(localStorage.getItem("expense_sections_open") || "{}") || {}; } catch (e) {}
+    function isSecClosed(id) { return typeof collapsedSections[id] === "boolean" ? collapsedSections[id] : window.innerWidth < 900; }
+    function saveSecOpen() { try { localStorage.setItem("expense_sections_open", JSON.stringify(collapsedSections)); } catch (e) {} }
     let mgrExpandedSections = {};
     let charts = { budget: null, daily: null, section: null };
 
@@ -2085,6 +2311,7 @@
       const label = document.getElementById("syncText");
       if (dot) dot.className = "dot " + type;
       if (label) label.textContent = text;
+      if (document.getElementById("view-settings").classList.contains("active")) renderSettingsMenu();
 
       const wDot = document.getElementById("wSyncDot");
       const wLabel = document.getElementById("wSyncText");
@@ -2105,7 +2332,58 @@
       document.getElementById("nav-" + tab).classList.add("active");
       if (tab === "graphs") renderCharts();
       if (tab === "daily") renderDaily();
-      if (tab === "settings") renderSettings();
+      if (tab === "settings") {
+        document.getElementById("view-settings").classList.remove("detail");
+        if (window.innerWidth >= 900) showSettingPanel(openSet || "budget");
+        renderSettings();
+      }
+    }
+
+    // ---- Settings menu. On phones an item opens as its own page; the phone's back gesture returns to the menu. ----
+    let openSet = "";
+    let budgetDirty = false;
+    function showSettingPanel(key) {
+      openSet = key;
+      document.querySelectorAll(".set-panel").forEach(p => p.classList.toggle("open", p.dataset.set === key));
+      document.querySelectorAll(".set-item").forEach(b => b.classList.toggle("on", b.dataset.open === key));
+    }
+    function openSetting(key) {
+      const view = document.getElementById("view-settings");
+      if (!view.classList.contains("active")) switchTab("settings");
+      budgetDirty = false;
+      showSettingPanel(key);
+      renderSettings();
+      view.classList.add("detail");
+      window.scrollTo(0, 0);
+      if (window.innerWidth < 900 && !(history.state && history.state.set)) history.pushState({ set: 1 }, "");
+    }
+    function closeSetting() {
+      document.getElementById("view-settings").classList.remove("detail");
+      window.scrollTo(0, 0);
+      if (history.state && history.state.set) history.back();
+    }
+    window.addEventListener("popstate", () => {
+      if (!(history.state && history.state.set)) document.getElementById("view-settings").classList.remove("detail");
+    });
+
+    // One line under every menu item, so most answers are visible without opening it
+    function renderSettingsMenu() {
+      const put = (k, text, bad) => { const el = document.getElementById("setSub-" + k); el.textContent = text; el.classList.toggle("bad", !!bad); };
+      const total = state.categories.reduce((a, c) => a + getCatBudget(c), 0);
+      put("budget", total ? `${formatINR(total)} for ${formatMonthTitle(currentMonth)}` : "No limits set yet", !total);
+      put("sections", `${state.sections.length} sections, ${state.categories.length} categories`);
+      const on = state.reminders.filter(x => x.active !== false).length, due = getDueReminders().length;
+      put("rem", due ? `${due} due now` : (on ? `${on} active` : "None yet"), due > 0);
+      const priv = hasPrivateKey(localStorage.getItem(FB_DOC_KEY) || DEFAULT_SYNC_DOC_ID);
+      put("key", priv ? "Private key active" : "Not private yet", !priv);
+      put("sync", document.getElementById("syncText").textContent);
+      put("tiles", `${state.watchTiles.length} tiles`);
+      put("watchlink", "Preview and link");
+      const last = Number(state.lastBackupAt) || 0, days = Math.floor((Date.now() - last) / 86400000);
+      const when = !last ? "No backup yet" : (days < 1 ? "Last backup today" : `Last backup ${days} day${days > 1 ? "s" : ""} ago`);
+      put("backup", when, !last || days > 7);
+      document.getElementById("setBackupState").textContent = when + ". Keep a recent file somewhere safe.";
+      document.getElementById("setSyncState").textContent = `Status: ${document.getElementById("syncText").textContent}. Your devices sync by themselves; these buttons are only for checking.`;
     }
 
     // =========================================================================
@@ -2160,14 +2438,10 @@
 
       let todayTotal = 0;
       let coreSpent = 0;
-      let coreToday = 0;
       monthTxs.forEach(t => {
         const amt = Number(t.amount) || 0;
         if (t.date === todayStr) todayTotal += amt;
-        if (coreIds.includes(t.sectionId)) {
-          coreSpent += amt;
-          if (t.date === todayStr) coreToday += amt;
-        }
+        if (coreIds.includes(t.sectionId)) coreSpent += amt;
       });
       const coreBudget = state.categories
         .filter(c => coreIds.includes(c.sectionId))
@@ -2175,10 +2449,7 @@
       const coreRem = coreBudget - coreSpent;
       const dueList = getDueReminders();
 
-      // Today's allowance = core budget left this morning / days left in the month (today included), minus today's core spending
-      const now = new Date();
-      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
-      const todayLeft = Math.round((coreRem + coreToday) / daysLeft - coreToday);
+      const todayLeft = todayAllowance();
       const headEl = document.getElementById("wTodaySpent");
       headEl.textContent = todayLeft < 0 ? `Today over ${formatINR(-todayLeft)}` : `Today left ${formatINR(todayLeft)}`;
       headEl.style.color = todayLeft < 0 ? "#f87171" : "#fbbf24";
@@ -2640,12 +2911,17 @@
         openAddModal();
         document.getElementById("txNote").value = w.name;
         document.getElementById("txAmount").value = w.amount;
+        txAuto.amountTyped = true;
+        onTxNoteInput();
       }
       pendingWishId = id;
     }
 
     function renderWishList() {
       const saved = wishSavedTotal();
+      const ready = waitingWishes().filter(wishReady).length;
+      document.getElementById("wishReadyBanner").innerHTML = ready
+        ? `<button class="mini-btn" style="width:100%;padding:10px;margin-bottom:12px;" onclick="document.getElementById('wishList').scrollIntoView({block:'center'})">🛑 Wait List: ${ready} item${ready > 1 ? "s" : ""} to decide ↓</button>` : "";
       document.getElementById("wishSaved").textContent = saved ? `Saved so far ${formatINR(saved)}` : "";
       document.getElementById("wishList").innerHTML = waitingWishes().map(w => {
         const ready = wishReady(w);
@@ -2713,7 +2989,7 @@
 
       document.getElementById("quickBar").innerHTML = valid.map(p =>
         `<button class="chip" onclick="openModalWithPreset('${p.secId}','${p.catId}','${p.note}',${p.amt === "" ? "''" : p.amt})">${p.label}</button>`
-      ).join("") + `<button class="chip" onclick="switchTab('settings')">⚙️ Customize Sections</button>`;
+      ).join("") + `<button class="chip" onclick="openSetting('sections')">⚙️ Customize Sections</button>`;
     }
 
     function renderRemindersBanner() {
@@ -2728,7 +3004,7 @@
         <div class="reminder-banner ${hasOverdue ? "overdue" : ""}">
           <div class="rem-banner-head">
             <span>🔔 Upcoming Renewals & Bills (${due.length})</span>
-            <button class="mini-btn" onclick="switchTab('settings')">Manage</button>
+            <button class="mini-btn" onclick="openSetting('rem')">Manage</button>
           </div>
           ${due.map(r => {
             const statusText = r.daysLeft < 0
@@ -2811,6 +3087,22 @@
         ? `Income ${formatINR(incomeTotal)} − Spent ${formatINR(grandTotal)}`
         : "No income added this month";
 
+      const isNow = currentMonth === nowYM;
+      const big = isNow ? todayAllowance() : coreRem;
+      document.getElementById("ovTitle").textContent = isNow
+        ? (big < 0 ? "Over today's limit by (Core)" : "You can spend today (Core)")
+        : (big < 0 ? "Core went over budget by" : "Core budget left");
+      const bigEl = document.getElementById("ovBig");
+      bigEl.textContent = formatINR(Math.abs(big));
+      bigEl.classList.toggle("bad", big < 0);
+      const bar = document.getElementById("ovBar");
+      bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+      bar.style.background = pct > 100 ? "#f87171" : (pct > 80 ? "#fbbf24" : "#2dd4bf");
+      document.getElementById("ovToday").textContent = formatINR(todayTotal);
+      document.getElementById("ovLeft").textContent = formatINR(coreRem);
+      document.getElementById("ovMonth").textContent = formatINR(grandTotal);
+      document.getElementById("secAllBtn").textContent = state.sections.some(x => !isSecClosed(x.id)) ? "Close all" : "Open all";
+
       renderBackupBanner();
       renderRemindersBanner();
       renderQuickBar();
@@ -2825,7 +3117,7 @@
         const cats = state.categories.filter(c => c.sectionId === sec.id);
         const spent = secTotals[sec.id] || 0;
         const budget = cats.reduce((s, c) => s + getCatBudget(c), 0);
-        const isCollapsed = !!collapsedSections[sec.id];
+        const isCollapsed = isSecClosed(sec.id);
 
         // Also capture any archived categories that still have transactions in this active section for this month
         const archivedCatIdsInSec = [...new Set(
@@ -2884,14 +3176,15 @@
           <div class="section-card">
             <div class="section-header" onclick="toggleSection('${sec.id}')">
               <div class="section-title">
-                <span>${sec.icon}</span>
+                <span class="sec-ico" style="background:${sec.color}2e;">${sec.icon}</span>
                 <span>${escapeHtml(sec.name)}</span>
               </div>
               <div class="section-total">
                 <div class="amt">${formatINR(spent)}</div>
-                <div class="meta">${budget > 0 ? `Budget ${formatINR(budget)} • ` : ""}${isCollapsed ? "Show ▾" : "Hide ▴"}</div>
+                <div class="meta">${budget > 0 ? `of ${formatINR(budget)} ` : ""}<span class="chev ${isCollapsed ? "" : "up"}"></span></div>
               </div>
             </div>
+            ${budget > 0 ? `<div class="sec-bar"><i style="width:${Math.min(100, spent / budget * 100)}%;background:${spent > budget ? "var(--danger)" : (spent > budget * 0.8 ? "var(--warning)" : sec.color)};"></i></div>` : ""}
             <div class="section-body" style="display:${isCollapsed ? "none" : "block"};">
               ${rowsHtml}${emptyNote}
             </div>
@@ -2907,7 +3200,7 @@
           const key = `${t.sectionId}::${t.categoryId}`;
           byOrphanCat[key] = (byOrphanCat[key] || 0) + (Number(t.amount) || 0);
         });
-        const isCollapsed = !!collapsedSections["__archived__"];
+        const isCollapsed = isSecClosed("__archived__");
         sectionsHtml += `
           <div class="section-card" style="opacity:0.9;">
             <div class="section-header" onclick="toggleSection('__archived__')">
@@ -2917,7 +3210,7 @@
               </div>
               <div class="section-total">
                 <div class="amt">${formatINR(orphanTotal)}</div>
-                <div class="meta">${isCollapsed ? "Show ▾" : "Hide ▴"}</div>
+                <div class="meta"><span class="chev ${isCollapsed ? "" : "up"}"></span></div>
               </div>
             </div>
             <div class="section-body" style="display:${isCollapsed ? "none" : "block"};">
@@ -2944,8 +3237,42 @@
     }
 
     function toggleSection(secId) {
-      collapsedSections[secId] = !collapsedSections[secId];
+      collapsedSections[secId] = !isSecClosed(secId);
+      saveSecOpen();
       renderDashboard();
+    }
+
+    function toggleAllSections() {
+      const anyOpen = state.sections.some(s => !isSecClosed(s.id));
+      state.sections.forEach(s => { collapsedSections[s.id] = anyOpen; });
+      collapsedSections["__archived__"] = anyOpen;
+      saveSecOpen();
+      renderDashboard();
+    }
+
+    function showOverviewDetails(open) {
+      document.getElementById("ovDetails").style.display = open ? "" : "none";
+      document.getElementById("ovMoreBtn").textContent = open ? "Hide details ▴" : "Details ▾";
+    }
+    function toggleOverviewDetails() {
+      const open = document.getElementById("ovDetails").style.display === "none";
+      showOverviewDetails(open);
+      try { localStorage.setItem("expense_overview_open", open ? "1" : "0"); } catch (e) {}
+    }
+
+    // Core budget left this morning / days left in the month (today included), minus today's core spending
+    function todayAllowance() {
+      const now = new Date(), ym = getLocalYearMonth(now), today = getLocalDateStr(now);
+      const coreIds = getCoreSectionIds();
+      const budget = state.categories.filter(c => coreIds.includes(c.sectionId)).reduce((s, c) => s + getCatBudget(c, ym), 0);
+      let before = 0, spentToday = 0;
+      getMonthTransactions(ym).forEach(t => {
+        if (!coreIds.includes(t.sectionId)) return;
+        if (t.date === today) spentToday += Number(t.amount) || 0;
+        else before += Number(t.amount) || 0;
+      });
+      const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+      return Math.round((budget - before) / daysLeft - spentToday);
     }
 
     // =========================================================================
@@ -2998,39 +3325,85 @@
         grouped[t.date].push(t);
       });
 
-      container.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(dateStr => {
+      // One line per day. The newest day is open; the others open with a tap.
+      // While searching or filtering, every matching day is open.
+      const filtering = !!(q || dateF || secF !== "all" || modeF !== "all");
+      document.getElementById("clearFiltersBtn").style.display = filtering ? "" : "none";
+      const days = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      const isOpen = (d, i) => filtering || (typeof openDays[d] === "boolean" ? openDays[d] : (i === 0 || window.innerWidth >= 900));
+      shownDays = days.map((d, i) => ({ d, open: isOpen(d, i) }));
+      const allBtn = document.getElementById("dayAllBtn");
+      allBtn.style.display = filtering || days.length < 2 ? "none" : "";
+      allBtn.textContent = shownDays.every(x => x.open) ? "Close all" : "Open all";
+
+      const today = getLocalDateStr();
+      const yd = new Date(); yd.setDate(yd.getDate() - 1);
+      const yesterday = getLocalDateStr(yd);
+      container.innerHTML = days.map((dateStr, i) => {
         const items = grouped[dateStr];
         const daySum = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const prettyDate = new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", {
-          weekday: "short", day: "numeric", month: "short", year: "numeric"
-        });
-
-        const txHtml = items.map(t => {
+        const pretty = new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+        const name = dateStr === today ? `Today, ${pretty}` : (dateStr === yesterday ? `Yesterday, ${pretty}` : pretty);
+        const open = shownDays[i].open;
+        const row = (t, cls = "") => {
           const cat = getCategoryDisplay(t.categoryId);
           const sec = getSectionDisplay(t.sectionId);
+          const title = t.note || cat.name || "Expense";
+          const under = title === cat.name ? sec.name : cat.name;
           return `
-            <div class="tx-item">
-              <div class="tx-left">
-                <div class="tx-title">${escapeHtml(t.note || cat.name || "Expense")}</div>
-                <div class="tx-meta">${sec.icon || ""} ${escapeHtml(cat.name)} • ${escapeHtml(t.mode || "UPI")}</div>
-              </div>
-              <div class="tx-right">
-                <div class="tx-amt">${formatINR(t.amount)}</div>
-                <button class="mini-btn" onclick="editTransaction('${t.id}')">✏️</button>
-                <button class="mini-btn del" onclick="deleteTransaction('${t.id}')">🗑</button>
-              </div>
-            </div>`;
+            <button class="day-row ${cls}" onclick="editTransaction('${t.id}')">
+              ${dayIcon(sec)}
+              <span class="mid"><b>${escapeHtml(title)}</b><small>${escapeHtml(under)}${(t.mode || "UPI") === "UPI" ? "" : " · " + escapeHtml(t.mode)}</small></span>
+              <span class="amt">${formatINR(t.amount)}</span>
+            </button>`;
+        };
+        // Same item bought twice in a day shows as one line with the sum; a tap shows the single entries
+        const groups = new Map();
+        if (open) items.forEach(t => {
+          const k = (t.note || "").toLowerCase().replace(/\s+/g, " ").trim() + "|" + t.categoryId;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(t);
+        });
+        const rows = [...groups.values()].map(list => {
+          if (list.length === 1) return row(list[0]);
+          const t = list[0], cat = getCategoryDisplay(t.categoryId), sec = getSectionDisplay(t.sectionId);
+          const title = t.note || cat.name || "Expense";
+          const gOpen = !!openGroups[t.id];
+          return `
+            <button class="day-row" onclick="toggleDayGroup('${t.id}')" aria-expanded="${gOpen}">
+              ${dayIcon(sec)}
+              <span class="mid"><b>${escapeHtml(title)} <span class="times">×${list.length}</span></b><small>${escapeHtml(title === cat.name ? sec.name : cat.name)}</small></span>
+              <span class="amt">${formatINR(list.reduce((a, x) => a + (Number(x.amount) || 0), 0))} <span class="chev ${gOpen ? "up" : ""}"></span></span>
+            </button>${gOpen ? list.map(x => row(x, "sub")).join("") : ""}`;
         }).join("");
-
         return `
-          <div class="day-group">
-            <div class="day-header">
-              <span>${prettyDate}</span>
-              <span>${formatINR(daySum)}</span>
-            </div>
-            ${txHtml}
+          <div class="day-card">
+            <button class="day-head" onclick="toggleDay('${dateStr}')" aria-expanded="${open}">
+              <span><b>${name}</b><small>${items.length} ${items.length === 1 ? "entry" : "entries"}</small></span>
+              <span class="amt">${formatINR(daySum)} <span class="chev ${open ? "up" : ""}"></span></span>
+            </button>
+            ${rows}
           </div>`;
       }).join("");
+    }
+
+    function dayIcon(sec) {
+      return `<span class="sec-ico" style="background:${/^#[0-9a-f]{6}$/i.test(sec.color || "") ? sec.color : "#64748b"}2e;">${sec.icon || "📁"}</span>`;
+    }
+    let openGroups = {};
+    function toggleDayGroup(id) { openGroups[id] = !openGroups[id]; renderDaily(); }
+
+    let openDays = {};
+    let shownDays = [];
+    function toggleDay(d) {
+      const cur = shownDays.find(x => x.d === d);
+      openDays[d] = !(cur && cur.open);
+      renderDaily();
+    }
+    function toggleAllDays() {
+      const open = !shownDays.every(x => x.open);
+      shownDays.forEach(x => { openDays[x.d] = open; });
+      renderDaily();
     }
 
     function clearFilters() {
@@ -3048,7 +3421,8 @@
       const txs = getMonthTransactions();
       const isDark = document.body.classList.contains("dark");
       const textColor = isDark ? "#cbd5e1" : "#334155";
-      const gridColor = isDark ? "#334155" : "#e2e8f0";
+      const gridColor = isDark ? "#243040" : "#e2e8f0";
+      const barColor = isDark ? "#2dd4bf" : "#0f766e";
       const coreIds = getCoreSectionIds();
 
       // Populate Budget Chart Scope selector dynamically
@@ -3081,7 +3455,7 @@
       const labels1 = targetCats.map(c => c.name.length > 18 ? c.name.slice(0, 17) + "…" : c.name);
       const budgetData = targetCats.map(c => getCatBudget(c));
       const spentData = targetCats.map(c => catSpentMap[c.id] || 0);
-      const spentColors = targetCats.map((c, i) => (budgetData[i] > 0 && spentData[i] > budgetData[i]) ? "#dc2626" : "#0f766e");
+      const spentColors = targetCats.map((c, i) => (budgetData[i] > 0 && spentData[i] > budgetData[i]) ? "#ef4444" : barColor);
 
       const totalB = budgetData.reduce((a, b) => a + b, 0);
       const totalS = spentData.reduce((a, b) => a + b, 0);
@@ -3145,7 +3519,7 @@
           datasets: [{
             label: "Daily Spend (₹)",
             data: dayTotals,
-            backgroundColor: "#0f766e",
+            backgroundColor: barColor,
             borderRadius: 5
           }]
         },
@@ -3174,6 +3548,10 @@
         secSums.push(archivedSum);
       }
 
+      // Leave out empty sections and write each amount in the legend
+      for (let i = secSums.length - 1; i >= 0; i--) if (!(secSums[i] > 0)) { secSums.splice(i, 1); secLabels.splice(i, 1); secColors.splice(i, 1); }
+      secLabels.forEach((l, i) => { secLabels[i] = `${l}  ${formatINR(secSums[i])}`; });
+
       if (charts.section) charts.section.destroy();
       charts.section = new Chart(document.getElementById("sectionChart"), {
         type: "doughnut",
@@ -3183,14 +3561,14 @@
             data: secSums,
             backgroundColor: secColors,
             borderWidth: 2,
-            borderColor: isDark ? "#1e293b" : "#ffffff"
+            borderColor: isDark ? "#141c28" : "#ffffff"
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }
+            legend: { position: "bottom", labels: { color: textColor, boxWidth: 12, font: { size: 12 } } }
           }
         }
       });
@@ -3233,11 +3611,12 @@
     function openAddModal() {
       if (!state.sections.length) {
         showToast("Create a section first");
-        switchTab("settings");
+        openSetting("sections");
         return;
       }
       pendingWishId = "";
       document.getElementById("modalTitle").textContent = "Add Expense";
+      document.getElementById("txDeleteBtn").style.display = "none";
       document.getElementById("txId").value = "";
       document.getElementById("txAmount").value = "";
       document.getElementById("txNote").value = "";
@@ -3246,17 +3625,14 @@
       const today = getLocalDateStr();
       document.getElementById("txDate").value = today.startsWith(currentMonth) ? today : `${currentMonth}-01`;
 
-      const defaultSec = (state.sections.find(s => s.isCore) || state.sections[0]).id;
-      populateSectionDropdown(defaultSec);
-      populateCategoryDropdown();
+      resetTxAuto();
       document.getElementById("txModal").classList.add("open");
-      setTimeout(() => document.getElementById("txAmount").focus(), 100);
+      setTimeout(() => document.getElementById(txAuto.manual ? "txAmount" : "txNote").focus(), 100);
     }
 
     function openModalWithPreset(sectionId, categoryId, note, amount) {
       openAddModal();
-      populateSectionDropdown(sectionId);
-      populateCategoryDropdown(categoryId);
+      setTxCategory(sectionId, categoryId, true);
       if (note) document.getElementById("txNote").value = note;
       if (amount !== "") document.getElementById("txAmount").value = amount;
     }
@@ -3266,13 +3642,16 @@
       if (!tx) return;
       pendingWishId = "";
       document.getElementById("modalTitle").textContent = "Edit Expense";
+      document.getElementById("txDeleteBtn").style.display = "";
       document.getElementById("txId").value = tx.id;
       document.getElementById("txAmount").value = tx.amount;
       document.getElementById("txDate").value = tx.date;
       document.getElementById("txNote").value = tx.note || "";
       document.getElementById("txMode").value = tx.mode || "UPI";
-      populateSectionDropdown(tx.sectionId);
-      populateCategoryDropdown(tx.categoryId);
+      resetTxAuto();
+      txAuto.amountTyped = true;
+      txAuto.modeTouched = true;
+      setTxCategory(tx.sectionId, tx.categoryId, true);
       document.getElementById("txModal").classList.add("open");
     }
 
@@ -3309,6 +3688,210 @@
       el.innerHTML = html;
     }
 
+    // =========================================================================
+    // v5: SELF-FILLING CATEGORY
+    // Order: same item bought before > words learned from old entries > your category names > common words
+    // =========================================================================
+    const ITEM_WORDS = {
+      protein: "egg eggs anda ande chicken murga fish machli machhli mutton keema soya soyabean tofu prawn अंडा अंडे चिकन मछली मटन सोया",
+      dairy: "paneer milk doodh dudh curd dahi butter makkhan ghee cheese lassi chaach yogurt khoya पनीर दूध दही मक्खन घी छाछ लस्सी",
+      vegetables: "vegetable vegetables sabji sabzi aloo potato pyaz pyaaz onion tamatar tomato gobhi gobi lauki parwal bhindi baingan palak matar peas mushroom karela kaddu mirch ginger garlic coriander pea sem adrak lehsun dhaniya beans सब्जी सब्ज़ी आलू प्याज प्याज़ टमाटर गोभी लौकी परवल भिंडी बैंगन पालक मटर मशरूम करेला मिर्च अदरक लहसुन धनिया",
+      fruits_salad: "fruit fruits phal salad kela banana seb apple santra orange papita papaya amrud guava angoor grapes anar mango aam kheera cucumber nimbu lemon gajar carrot mooli chukandar beetroot amla फल सलाद केला सेब संतरा पपीता अमरूद अंगूर अनार आम खीरा नींबू गाजर मूली चुकंदर आंवला",
+      spices: "masala masale spice spices haldi jeera hing oregano namak salt मसाला मसाले हल्दी जीरा हींग नमक",
+      staples: "atta aata flour chawal rice dal daal oil tel sugar cheeni chini besan maida poha suji rajma chana chhole ration grocery kirana आटा चावल दाल तेल चीनी बेसन मैदा पोहा सूजी राजमा चना राशन किराना",
+      dry_fruits: "badam almond almonds kaju cashew akhrot walnut kishmish raisin khajur dates peanut peanuts moongfali makhana seeds pista बादाम काजू अखरोट किशमिश खजूर मूंगफली मखाना पिस्ता",
+      personal_care: "soap sabun shampoo toothpaste brush facewash serum moisturizer sunscreen haircut hair shave trimming salon perfume deodorant handwash phenyl harpic cleaning साबुन शैम्पू बाल नाई सैलून",
+      fitness: "gym whey creatine supplement supplements multivitamin vitamin protein-powder dumbbell yoga जिम",
+      ro_water: "ro ro-water water-can bisleri-can jar पानी-जार",
+      emi_general: "emi loan ईएमआई लोन",
+      subscriptions_general: "subscription",
+      ypt_app: "", alarmy_app: "",
+      rent: "rent kiraya room-rent किराया",
+      telecom: "recharge wifi broadband internet sim data-pack रिचार्ज वाईफाई",
+      electricity: "electricity bijli light-bill bijli-bill current-bill बिजली",
+      clothing: "shirt tshirt jeans pant trouser kurta jacket sweater hoodie shoes sandal slipper chappal socks kapda kapde clothes laundry dryclean iron tailor detergent कपड़ा कपड़े जूते चप्पल जैकेट स्वेटर धुलाई",
+      tech_acc: "charger cable earphone earphones headphone headphones earbuds neckband powerbank mouse keyboard adapter cover tempered चार्जर केबल ईयरफोन",
+      eyewear: "chashma spectacles glasses lens sunglasses चश्मा",
+      home_repairs: "electrician plumber repair bulb fan tap paint carpenter मरम्मत बल्ब पंखा",
+      friend_social: "friend friends dost gift party birthday outing movie treat girlfriend khilaya khilaya खिलाया wedding shaadi donation दोस्त गिफ्ट पार्टी जन्मदिन घूमना शादी",
+      financial_fees: "interest intrest charge charges fee fees penalty late-fee ब्याज",
+      travel: "petrol diesel fuel auto rickshaw toto cab taxi uber ola rapido bus train metro ticket parking toll flight पेट्रोल ऑटो रिक्शा बस ट्रेन टिकट पार्किंग",
+      outside_food: "biryani pizza burger momo momos dosa samosa chaat golgappa restaurant dhaba hotel sweet rasgulla zomato swiggy dinner lunch thali noodles roll sweets mithai icecream बिरयानी पिज्जा समोसा चाट डोसा मोमो ढाबा मिठाई खाना",
+      tea_breaks: "tea chai coffee चाय कॉफी",
+      convenience: "tip tips chips biscuit namkeen snacks water bottle cold-drink coldrink juice paan टिप बिस्कुट नमकीन पानी जूस पान"
+    };
+    // A finished dish says more than its ingredient: "chicken biryani" is outside food
+    const STRONG_WORDS = new Set("khilaya खिलाया biryani pizza burger momo momos dosa samosa chaat restaurant dhaba zomato swiggy thali noodles roll emi loan recharge rent kiraya gift bijli बिरयानी पिज्जा समोसा चाट गिफ्ट किराया बिजली".split(" "));
+    const SKIP_WORDS = new Set("the and for with from new old total baseline incl nov dec jan feb mar apr may jun jul aug sep oct monthly month bill app misc etc home one time ka ki ke se me liya liye kharida wala wali aur rupees rupee rs का की के से में लिया और रुपये".split(" "));
+    // These words fit several categories every time, so an old entry must not decide alone
+    const ASK_WORDS = new Set(["emi", "loan", "interest", "subscription", "ईएमआई", "लोन"]);
+    let wordToCat = null;
+
+    function itemWords(text) {
+      return String(text || "").toLowerCase().replace(/[^\p{L}\p{M}\s-]/gu, " ").split(/\s+/)
+        .map(w => w.replace(/^-+|-+$/g, "")).filter(w => w.length > 1 && !SKIP_WORDS.has(w));
+    }
+
+    // Same word, allowing small endings: tomato / tomatoes
+    function sameWord(a, b) {
+      if (a === b) return true;
+      const [s, l] = a.length < b.length ? [a, b] : [b, a];
+      return s.length >= 3 && (l === s + "s" || l === s + "es");
+    }
+
+    // Returns categories ranked by score: [{cat, score}]
+    function rankCategories(text, useHistory = true) {
+      if (!wordToCat) {
+        wordToCat = {};
+        Object.entries(ITEM_WORDS).forEach(([id, str]) => str.split(" ").forEach(w => { if (w) (wordToCat[w] = wordToCat[w] || []).push(id); }));
+      }
+      const words = itemWords(text);
+      if (!words.length) return [];
+      const cats = new Map(state.categories.filter(c => state.sections.some(s => s.id === c.sectionId)).map(c => [c.id, c]));
+      const score = {};
+      const add = (id, n) => { if (cats.has(id)) score[id] = (score[id] || 0) + n; };
+      const plain = x => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const key = plain(text);
+      const vague = words.every(w => ASK_WORDS.has(w));
+      const past = !useHistory ? [] : state.transactions.filter(t => t.note && cats.has(t.categoryId))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || "") || String(b.id).localeCompare(String(a.id)))
+        .slice(0, 600).map(t => ({ id: t.categoryId, n: plain(t.note), w: itemWords(t.note) }));
+
+      const exact = past.find(p => p.n === key);
+      if (exact && !vague) add(exact.id, 100);
+
+      const pairs = words.concat(words.slice(1).map((w, i) => words[i] + "-" + w));
+      pairs.forEach(w => {
+        const strong = STRONG_WORDS.has(w) || w.includes("-") ? 3 : 1;
+        const hits = ASK_WORDS.has(w) ? [] : past.filter(p => p.w.some(x => sameWord(x, w))).slice(0, 5);
+        hits.forEach(h => add(h.id, 5 / hits.length));
+        cats.forEach(c => {
+          if (itemWords(c.name).some(x => sameWord(x, w))) add(c.id, 4);
+          else if (itemWords(c.sub).some(x => sameWord(x, w))) add(c.id, 3);
+        });
+        const ids = wordToCat[w] || (Object.keys(wordToCat).filter(k => sameWord(k, w)).flatMap(k => wordToCat[k]));
+        new Set(ids).forEach(id => add(id, 3 * strong));
+      });
+      cats.forEach(c => {
+        const nw = itemWords(c.name);
+        if (words.length > 1 && words.every(w => nw.some(x => sameWord(x, w)))) add(c.id, 6);
+      });
+      return Object.entries(score).map(([id, sc]) => ({ cat: cats.get(id), score: sc })).sort((a, b) => b.score - a.score);
+    }
+
+    // "paneer 100" -> { note: "paneer", amount: 100 }. "2 kg aloo" or "6 eggs" is not an amount.
+    function splitNoteAmount(text) {
+      const t = String(text || "").replace(/[०-९]/g, d => "०१२३४५६७८९".indexOf(d)).trim();
+      const m = t.match(/^(.*\S)\s+(?:₹|rs\.?\s*)?(\d[\d,]*(?:\.\d+)?)\s*(?:₹|\/-|rs\.?|rupees?|rupaye|rupay|रुपये|रुपए|रु\.?)?$/i)
+        || t.match(/^(.*\S)\s*₹\s*(\d[\d,]*(?:\.\d+)?)$/);
+      if (!m) return { note: t, amount: 0 };
+      return { note: m[1].replace(/\s*(₹|rs\.?|-|=)$/i, "").trim(), amount: Number(m[2].replace(/,/g, "")) || 0 };
+    }
+
+    // Does this item clearly belong somewhere else? Looks only at common words and your category names,
+    // not at old entries, so an old mistake is caught too. "Keep" is remembered for that item.
+    const KEEP_KEY = "expense_keep_category";
+    function keptChoices() { try { return JSON.parse(localStorage.getItem(KEEP_KEY) || "{}") || {}; } catch (e) { return {}; } }
+    function currentItem() {
+      const text = document.getElementById("txNote").value;
+      return (txAuto.amountTyped ? text : splitNoteAmount(text).note).trim();
+    }
+    function betterCategory(note, catId) {
+      if (!note || !catId || keptChoices()[note.toLowerCase() + "|" + catId]) return null;
+      const g = rankCategories(note, false);
+      if (!g.length || g[0].cat.id === catId || g[0].score < 3) return null;
+      if (g[1] && g[0].score < g[1].score * 1.5) return null;
+      return g[0].cat;
+    }
+    function keepCategory() {
+      const k = keptChoices();
+      k[currentItem().toLowerCase() + "|" + document.getElementById("txCategory").value] = 1;
+      try { localStorage.setItem(KEEP_KEY, JSON.stringify(k)); } catch (e) {}
+      renderAutoCat();
+    }
+
+    let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
+
+    function resetTxAuto() {
+      txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
+      document.getElementById("txManualCat").style.display = "none";
+      clearTxCategory();
+      renderAutoCat();
+    }
+
+    // Nothing chosen yet: the lists show an empty first choice
+    function clearTxCategory() {
+      populateSectionDropdown((state.sections.find(s => s.isCore) || state.sections[0]).id);
+      populateCategoryDropdown();
+      const el = document.getElementById("txCategory");
+      el.insertAdjacentHTML("afterbegin", `<option value="">-- Choose --</option>`);
+      el.value = "";
+    }
+
+    function setTxCategory(sectionId, categoryId, manual) {
+      populateSectionDropdown(sectionId);
+      populateCategoryDropdown(categoryId);
+      if (manual) txAuto.manual = true;
+      renderAutoCat();
+    }
+
+    function onTxNoteInput() {
+      const text = document.getElementById("txNote").value;
+      if (!txAuto.amountTyped) {
+        const amt = splitNoteAmount(text).amount;
+        document.getElementById("txAmount").value = amt || "";
+      }
+      if (txAuto.manual) return renderAutoCat();
+      const ranked = rankCategories(txAuto.amountTyped ? text : splitNoteAmount(text).note);
+      txAuto.options = ranked.slice(0, 6);
+      const best = ranked[0];
+      // Two equally likely categories (e.g. just "EMI"): ask instead of guessing
+      if (best && !(ranked[1] && ranked[1].score >= best.score * 0.95)) {
+        populateSectionDropdown(best.cat.sectionId);
+        populateCategoryDropdown(best.cat.id);
+        const last = state.transactions.filter(t => t.categoryId === best.cat.id).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+        if (!txAuto.modeTouched) document.getElementById("txMode").value = last && last.mode === "Auto-Debit" ? "Auto-Debit" : "UPI";
+      } else {
+        clearTxCategory();
+      }
+      renderAutoCat();
+    }
+
+    function pickAutoCat(catId) {
+      const c = state.categories.find(x => x.id === catId);
+      if (c) setTxCategory(c.sectionId, c.id, true);
+    }
+
+    function toggleManualCat() {
+      const el = document.getElementById("txManualCat");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function renderAutoCat() {
+      const box = document.getElementById("txAutoBox");
+      const catId = document.getElementById("txCategory").value;
+      const typed = document.getElementById("txNote").value.trim();
+      const chip = c => `<button type="button" onclick="pickAutoCat('${c.id}')">${escapeHtml(c.name)}</button>`;
+      if (catId) {
+        const cat = getCategoryDisplay(catId), sec = getSectionDisplay(document.getElementById("txSection").value);
+        const item = currentItem();
+        const better = betterCategory(item, catId);
+        const others = txAuto.manual || better ? [] : txAuto.options.filter(o => o.cat.id !== catId).slice(0, 2);
+        box.innerHTML = `
+          <div class="got"><div><strong>✓ ${escapeHtml(cat.name)}</strong><small>${sec.icon || ""} ${escapeHtml(sec.name)}</small></div>
+            <button type="button" class="mini-btn" onclick="toggleManualCat()">Change</button></div>
+          ${others.length ? `<div class="auto-chips">${others.map(o => chip(o.cat)).join("")}</div>` : ""}
+          ${better ? `<div class="nudge"><span><b>${escapeHtml(item)}</b> usually goes in <b>${escapeHtml(better.name)}</b>.</span>
+            <span class="nb"><button type="button" class="mini-btn primary" onclick="pickAutoCat('${better.id}')">Move there</button><button type="button" class="mini-btn" onclick="keepCategory()">Keep</button></span></div>` : ""}`;
+        return;
+      }
+      const list = txAuto.options.length ? txAuto.options.map(o => o.cat) : (typed ? watchRecentCats(5) : []);
+      box.innerHTML = `
+        <div class="got"><span class="hint">${typed ? "Which category? Pick once, next time it fills itself." : "Section and category fill themselves when you type the item."}</span>
+          <button type="button" class="mini-btn" onclick="toggleManualCat()">All</button></div>
+        ${list.length ? `<div class="auto-chips">${list.map(chip).join("")}</div>` : ""}`;
+    }
+
     function quickAddCategoryFromTxModal() {
       const secId = document.getElementById("txSection").value;
       if (!state.sections.some(s => s.id === secId)) {
@@ -3321,6 +3904,8 @@
       state.categories.push({ id, sectionId: secId, name: name.trim(), sub: "", budget: 0 });
       persistState(true);
       populateCategoryDropdown(id);
+      txAuto.manual = true;
+      renderAutoCat();
       renderAll();
       showToast(`Added "${name.trim()}"`);
     }
@@ -3332,11 +3917,17 @@
       const date = document.getElementById("txDate").value;
       const sectionId = document.getElementById("txSection").value;
       const categoryId = document.getElementById("txCategory").value;
-      const note = document.getElementById("txNote").value.trim();
+      const rawNote = document.getElementById("txNote").value.trim();
+      let note = txAuto.amountTyped ? rawNote : splitNoteAmount(rawNote).note;
+      // "emi" alone says little later on, so the category's name is saved instead
+      if (note && categoryId && itemWords(note).length && itemWords(note).every(w => ASK_WORDS.has(w))) note = getCategoryDisplay(categoryId).name;
       const mode = document.getElementById("txMode").value;
 
       if (!amount || amount <= 0 || !date) return;
-      if (!categoryId) return showToast("Please add or choose a category");
+      if (!categoryId) {
+        document.getElementById("txManualCat").style.display = "block";
+        return showToast("Pick a category once, next time it fills itself", 3500);
+      }
 
       if (id) {
         const idx = state.transactions.findIndex(t => t.id === id);
@@ -3356,6 +3947,12 @@
       persistState(true);
       closeModal();
       renderAll();
+    }
+
+    function deleteFromForm() {
+      const id = document.getElementById("txId").value;
+      deleteTransaction(id);
+      if (!state.transactions.some(t => t.id === id)) closeModal();
     }
 
     function deleteTransaction(id) {
@@ -3391,16 +3988,16 @@
                 <span>${sec.icon} ${escapeHtml(sec.name)}</span>
                 <span style="font-size:0.75rem;color:var(--muted);font-weight:500;">(${cats.length})</span>
                 ${badges}
-                <span style="font-size:0.78rem;color:var(--muted);margin-left:auto;">${isOpen ? "▴" : "▾"}</span>
-              </div>
-              <div class="mgr-sec-actions">
-                <button class="mini-btn" onclick="moveSection('${sec.id}',-1)" ${idx === 0 ? "disabled style='opacity:0.4;'" : ""} title="Move Up">↑</button>
-                <button class="mini-btn" onclick="moveSection('${sec.id}',1)" ${idx === state.sections.length - 1 ? "disabled style='opacity:0.4;'" : ""} title="Move Down">↓</button>
-                <button class="mini-btn" onclick="openSectionModal('${sec.id}')" title="Edit Section">✏️</button>
-                <button class="mini-btn del" onclick="deleteSection('${sec.id}')" title="Delete Section">🗑</button>
+                <span class="chev ${isOpen ? "up" : ""}" style="margin-left:auto;"></span>
               </div>
             </div>
             <div class="mgr-cat-list" style="display:${isOpen ? "block" : "none"};">
+              <div class="mgr-sec-actions">
+                <button class="mini-btn" onclick="openSectionModal('${sec.id}')">Edit</button>
+                <button class="mini-btn" onclick="moveSection('${sec.id}',-1)" ${idx === 0 ? "disabled style='opacity:0.4;'" : ""}>↑ Up</button>
+                <button class="mini-btn" onclick="moveSection('${sec.id}',1)" ${idx === state.sections.length - 1 ? "disabled style='opacity:0.4;'" : ""}>↓ Down</button>
+                <button class="mini-btn del" onclick="deleteSection('${sec.id}')">Delete</button>
+              </div>
               ${cats.length ? cats.map(c => `
                 <div class="mgr-cat-row">
                   <div class="mgr-cat-info">
@@ -3636,7 +4233,10 @@
       return (past.length ? `Avg ${formatINR(avg)}/month (last ${past.length}) · ` : "") + `This month ${formatINR(sum(currentMonth))}`;
     }
 
+    let budgetMonth = "";
     function renderBudgetEditor() {
+      budgetMonth = currentMonth;
+      budgetDirty = false;
       const filterEl = document.getElementById("budgetEditorSectionFilter");
       const prevVal = filterEl.value || (state.sections.find(s => s.isCore)?.id || "__all__");
 
@@ -3671,6 +4271,7 @@
     }
 
     function saveBudgets() {
+      budgetDirty = false;
       let changed = 0;
       document.querySelectorAll("[data-budget-cat]").forEach(inp => {
         const catId = inp.getAttribute("data-budget-cat");
@@ -3936,10 +4537,11 @@
       document.getElementById("watchUrlBox").value = baseUrl + "?watch=1";
 
       renderStructureManager();
-      renderBudgetEditor();
+      if (!(budgetDirty && budgetMonth === currentMonth)) renderBudgetEditor(); // keep amounts being typed
       renderRemindersManager();
       renderWatchTilesManager();
       renderPrivateKeyCard();
+      renderSettingsMenu();
     }
 
     // =========================================================================
@@ -4403,11 +5005,13 @@
         document.getElementById("pkPhoneLink").value = `${base}#key=${docId}`;
         document.getElementById("pkWatchLink").value = `${base}?watch=1#key=${docId}`;
         linksEl.style.display = "block";
+        if (statusEl.dataset.priv !== "1") { document.getElementById("pkMore").open = false; statusEl.dataset.priv = "1"; }
         btn.textContent = "Create a new key (only if a link leaked)";
-        btn.className = "btn secondary sm";
+        btn.className = "btn secondary";
       } else {
         statusEl.innerHTML = `<span class="badge over">⚠️ Not private yet</span> <span style="color:var(--muted);">Your data is at an address visible in your GitHub code.</span>`;
         linksEl.style.display = "none";
+        document.getElementById("pkMore").open = true;
         btn.textContent = "🔒 Create private key & move my data";
         btn.className = "btn";
       }
@@ -4458,19 +5062,26 @@
     }
 
     // Theme & Event Listeners
+    // Also tints the phone's browser bar to match the page
+    function paintTheme() {
+      const dark = document.body.classList.contains("dark");
+      document.getElementById("themeBtn").innerHTML = dark ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.5 6.5 0 0 0 20 14.2z"/></svg>';
+      document.querySelector('meta[name="theme-color"]').content = dark ? "#0f1723" : "#ffffff";
+    }
+    paintTheme();
     document.getElementById("prevMonthBtn").addEventListener("click", () => shiftMonth(-1));
     document.getElementById("nextMonthBtn").addEventListener("click", () => shiftMonth(1));
     document.getElementById("themeBtn").addEventListener("click", () => {
       document.body.classList.toggle("dark");
       const dark = document.body.classList.contains("dark");
       localStorage.setItem("expense_dark_mode", dark ? "1" : "0");
-      document.getElementById("themeBtn").textContent = dark ? "☀️" : "🌙";
+      paintTheme();
       if (document.getElementById("view-graphs").classList.contains("active")) renderCharts();
     });
 
     if (localStorage.getItem("expense_dark_mode") === "1") {
       document.body.classList.add("dark");
-      document.getElementById("themeBtn").textContent = "☀️";
+      paintTheme();
     }
 
     ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal"].forEach(modalId => {
@@ -4496,6 +5107,7 @@
         setTimeout(() => showToast("Private sync key saved on this device"), 400);
       }
 
+      showOverviewDetails(localStorage.getItem("expense_overview_open") === "1");
       renderAll();
 
       const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
