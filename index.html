@@ -1409,6 +1409,7 @@
       <div class="card set-panel" data-set="sync">
         <h3 style="margin-bottom: 6px;">Cloud Sync</h3>
         <p class="set-note" id="setSyncState"></p>
+        <p class="set-note" id="setSyncMonths"></p>
         <div class="btn-row">
           <button class="btn" onclick="forcePullCloud()">Get Latest Now</button>
           <button class="btn secondary" onclick="forcePushCloud()">Send My Entries Now</button>
@@ -2100,49 +2101,222 @@
       return !sameData(merged, normalizeState(clone(raw)));
     }
 
-    // Push = read cloud, merge, write — inside one Firestore transaction so nothing is overwritten
-    let pushRunning = false;
+    // =========================================================================
+    // CLOUD LAYOUT: one document for the setup, and one for each month's entries
+    //   <key>            sections, categories, budgets, reminders, tiles + the list of months
+    //   <key>_2026-12    entries and income of December 2026
+    // The main document holds a stamp for every month, so a device reads only the months that changed.
+    // =========================================================================
+    const SEEN_KEY = "expense_cloud_seen";
+    const MONTH_COLLS = ["transactions", "income"];
+    let seen = { key: "", main: "", months: {} };   // what the cloud held when this device last synced
+    try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); if (v && v.months) seen = v; } catch (e) {}
+
+    function monthOf(x) { const m = String((x && x.date) || "").slice(0, 7); return /^\d{4}-\d{2}$/.test(m) ? m : "undated"; }
+    function monthDoc(key, ym) { return db.collection("expense_trackers").doc(key + "_" + ym); }
+
+    // Short fingerprint, to see whether two copies differ. The order of entries does not matter.
+    function printOf(v) {
+      const str = stableStr(v);
+      let a = 0xdeadbeef, b = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677);
+      }
+      return (a >>> 0).toString(36) + (b >>> 0).toString(36) + str.length.toString(36);
+    }
+    function monthPrint(d) {
+      const byId = (x, y) => (String(x.id) < String(y.id) ? -1 : 1);
+      const lists = MONTH_COLLS.map(c => ((d && d[c]) || []).slice().sort(byId));
+      return lists.some(l => l.length) ? printOf(lists) : "";
+    }
+
+    function splitState(full) {
+      const main = clone(full), months = {};
+      MONTH_COLLS.forEach(c => {
+        (main[c] || []).forEach(x => {
+          const ym = monthOf(x);
+          const d = months[ym] || (months[ym] = { kind: "month", month: ym, transactions: [], income: [] });
+          d[c].push(x);
+        });
+        delete main[c];
+      });
+      ["updatedAt", "months", "split"].forEach(k => delete main[k]);
+      const prints = {};
+      Object.keys(months).forEach(ym => { prints[ym] = monthPrint(months[ym]); });
+      return { main, months, prints, mainPrint: printOf(main) };
+    }
+
+    // Puts the main document and some month documents back together
+    function joinCloud(raw, docs) {
+      const full = clone(raw || {});
+      MONTH_COLLS.forEach(c => {
+        const best = new Map();
+        [raw].concat(docs).forEach(d => ((d && d[c]) || []).forEach(x => {
+          const had = best.get(x.id);
+          if (!had || (x._u || 0) > (had._u || 0)) best.set(x.id, clone(x));
+        }));
+        full[c] = [...best.values()];
+      });
+      delete full.months; delete full.split;
+      return normalizeState(full);
+    }
+
+    function sortByMonth(st) {
+      MONTH_COLLS.forEach(c => st[c].sort((a, b) => { const x = monthOf(a), y = monthOf(b); return x < y ? -1 : x > y ? 1 : 0; }));
+      return st;
+    }
+
+    // Has this device something that the cloud does not have yet?
+    function localIsAhead(parts) {
+      parts = parts || splitState(state);
+      if (seen.key !== currentDocId || seen.main !== parts.mainPrint) return true;
+      return Object.keys(Object.assign({}, parts.prints, seen.months)).some(ym => (parts.prints[ym] || "") !== ((seen.months[ym] || {}).h || ""));
+    }
+    // Has the cloud something that this device has not read yet?
+    function cloudIsAhead(raw) {
+      if (!raw || !raw.split || seen.key !== currentDocId) return true;
+      if (Object.entries(raw.months || {}).some(([ym, st]) => ((seen.months[ym] || {}).s) !== st)) return true;
+      return splitState(joinCloud(raw, [])).mainPrint !== seen.main;
+    }
+
+    function lastMonths(n) {
+      const d = new Date();
+      return Array.from({ length: n }, (_, i) => getLocalYearMonth(new Date(d.getFullYear(), d.getMonth() - i, 1)));
+    }
+
+    // A device that has never synced brings only what was typed on it, never its built-in samples
+    function typedHereOnly(st) {
+      const u = clone(st);
+      SYNC_COLLS.forEach(c => { u[c] = (u[c] || []).filter(x => x._u); });
+      u.deleted = {}; u.orderAt = {}; u.monthBudgets = {}; u.mbStamp = {};
+      return u;
+    }
+
+    // Reads what changed in the cloud, merges it with this device, and writes only the parts that differ.
+    // Everything happens inside one Firestore transaction, so either all of it is saved or none.
+    async function syncTransaction(tx, key, local, known) {
+      const ref = db.collection("expense_trackers").doc(key);
+      const snap = await tx.get(ref);
+      const raw = snap.exists ? snap.data() : null;
+      if (raw && (raw.movedTo || raw.retired)) { const e = new Error("moved"); e.moved = raw; throw e; }
+      const isSplit = !!(raw && raw.split);
+      const index = isSplit ? Object.assign({}, raw.months) : {};
+      const seenM = known.key === key ? known.months : {};
+      const mine = splitState(local);
+
+      const need = new Set();
+      Object.keys(index).forEach(ym => { if ((seenM[ym] || {}).s !== index[ym]) need.add(ym); });
+      Object.keys(mine.prints).concat(Object.keys(seenM)).forEach(ym => {
+        if (!isSplit || !(ym in index) || (mine.prints[ym] || "") !== ((seenM[ym] || {}).h || "")) need.add(ym);
+      });
+      if (!isSplit) {
+        // Old layout (everything in one document), or a device that still had the old version wrote over it:
+        // look at every month that could exist, so nothing already stored by month is missed.
+        ((raw && raw.transactions) || []).concat((raw && raw.income) || []).forEach(x => need.add(monthOf(x)));
+        lastMonths(24).forEach(ym => need.add(ym));
+      }
+      const yms = [...need].sort();
+      const got = {};
+      const snaps = await Promise.all(yms.map(ym => tx.get(monthDoc(key, ym))));
+      snaps.forEach((m, i) => { if (m.exists) got[yms[i]] = m.data(); });
+      let keepOld = false;
+      const oldRef = monthDoc(key, "before_split");
+      if (raw && !isSplit) keepOld = !(await tx.get(oldRef)).exists;
+
+      const hasCloud = !!raw || Object.keys(got).length > 0;
+      const cloud = hasCloud ? joinCloud(raw, Object.values(got)) : null;
+      const merged = sortByMonth(cloud ? mergeStates(local, cloud) : normalizeState(clone(local)));
+      const parts = splitState(merged);
+      const stamp = Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      const next = { key, main: parts.mainPrint, months: {} };
+      const months = {};
+      let changed = !isSplit;
+
+      new Set(Object.keys(index).concat(yms, Object.keys(parts.months))).forEach(ym => {
+        const h = parts.prints[ym] || "";
+        const was = ym in got ? monthPrint(got[ym]) : (need.has(ym) ? "" : (seenM[ym] || {}).h || "");
+        if (h !== was) {
+          tx.set(monthDoc(key, ym), Object.assign({ kind: "month", month: ym, transactions: [], income: [] }, parts.months[ym], { updatedAt: Date.now() }));
+          months[ym] = stamp;
+          changed = true;
+        } else if (ym in index) months[ym] = index[ym];
+        else if (h || ym in got) { months[ym] = stamp; changed = true; }
+        if (months[ym]) next.months[ym] = { s: months[ym], h };
+      });
+
+      if (!changed) changed = splitState(cloud).mainPrint !== parts.mainPrint;
+      if (changed) {
+        if (keepOld) tx.set(oldRef, Object.assign({}, raw, { kind: "copy_before_split" }));
+        tx.set(ref, Object.assign({}, parts.main, { split: 2, months, updatedAt: Date.now() }));
+      }
+      return { merged, next };
+    }
+
+    let pushRunning = false, waitingSnap = null, retryPull = false;
     async function pushMerged() {
-      if (!docRef || !db) return;
-      if (pushRunning) { setPending(true); return; }
+      if (!docRef || !db) return false;
+      if (pushRunning) { setPending(true); return false; }
       pushRunning = true;
       setSyncStatus("syncing", "Syncing...");
-      const ref = docRef;
+      const ref = docRef, key = currentDocId;
+      let ok = false;
       try {
         stampChanges(Date.now());
-        const local = clone(state);
-        const merged = await db.runTransaction(async tx => {
-          const snap = await tx.get(ref);
-          const raw = snap.exists ? snap.data() : null;
-          if (raw && raw.movedTo) { const e = new Error("moved"); e.moved = raw; throw e; }
-          const m = (raw && Array.isArray(raw.transactions)) ? mergeStates(local, raw) : local;
-          m.updatedAt = Date.now();
-          tx.set(ref, m);
-          return m;
+        const isNew = localStorage.getItem(NEVER_SYNCED_KEY) === "1";
+        const local = isNew ? typedHereOnly(state) : clone(state);
+        // The very first device of a new key brings its whole setup
+        const known = isNew ? { key: "", months: {} } : clone(seen);
+        const res = await db.runTransaction(async tx => {
+          if (isNew) {
+            const first = await tx.get(ref);
+            if (!first.exists) return syncTransaction(tx, key, clone(state), known);
+          }
+          return syncTransaction(tx, key, local, known);
         });
         if (ref === docRef) {
-          setPending(false);
-          absorbCloud(merged);
+          if (isNew) { state = typedHereOnly(state); takeSnapshot(); }
+          absorbCloud(res.merged);
+          seen = res.next;
+          localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
           localStorage.removeItem(NEVER_SYNCED_KEY);
-          setSyncStatus("synced", "Cloud Synced");
+          setPending(localIsAhead());   // something typed while the save was running goes next
+          retryPull = false;
+          ok = true;
+          setSyncStatus(pendingPush ? "syncing" : "synced", pendingPush ? "Syncing..." : "Cloud Synced");
         }
       } catch (err) {
-        if (err && err.moved) { pushRunning = false; followMove(err.moved); return; }
+        if (err && err.moved) { pushRunning = false; waitingSnap = null; followMove(err.moved); return false; }
         console.error("Cloud save failed:", err);
-        setPending(true);
+        retryPull = true;
+        if (localIsAhead()) setPending(true);
         if (navigator.onLine === false) setSyncStatus("syncing", "Offline · saved on device");
         else setSyncStatus("error", hasPrivateKey(currentDocId) ? "Sync Error" : "Open device link");
       }
       pushRunning = false;
-      if (pendingPush && ref === docRef && navigator.onLine !== false) {
-        clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(pushMerged, 1500);
+      const late = waitingSnap;
+      waitingSnap = null;
+      if (ref === docRef && ok) {
+        if (pendingPush) {
+          clearTimeout(syncTimeout);
+          syncTimeout = setTimeout(pushMerged, 1500);
+        } else if (late && late.ref === ref) onCloudMain(late.raw);
       }
+      return ok;
+    }
+
+    // The main document arrived from the server: read and merge only if something is really different
+    function onCloudMain(raw) {
+      if (raw && (raw.movedTo || raw.retired)) { followMove(raw); return; }
+      if (pushRunning) { waitingSnap = { raw, ref: docRef }; return; }
+      stampChanges(Date.now());
+      if (!raw || pendingPush || localStorage.getItem(NEVER_SYNCED_KEY) === "1" || cloudIsAhead(raw) || localIsAhead()) pushMerged();
+      else setSyncStatus("synced", "Cloud Synced");
     }
 
     // Retry automatically when the internet comes back, and every 30 s while something is waiting
-    window.addEventListener("online", () => { if (pendingPush) pushMerged(); });
-    setInterval(() => { if (pendingPush && docRef && navigator.onLine !== false && !pushRunning) pushMerged(); }, 30000);
+    window.addEventListener("online", () => { if (pendingPush || retryPull) pushMerged(); });
+    setInterval(() => { if ((pendingPush || retryPull) && docRef && navigator.onLine !== false && !pushRunning) pushMerged(); }, 30000);
 
     // App State
     let state = loadLocalState();
@@ -2175,6 +2349,7 @@
 
     // If this cloud document says "data moved to a private key", switch this device to the new key
     function followMove(raw) {
+      if (raw && raw.retired) { setSyncStatus("error", "Open device link"); return true; }
       if (!raw || !raw.movedTo || raw.movedTo === currentDocId) return false;
       localStorage.setItem(FB_DOC_KEY, raw.movedTo);
       showToast("Switched to your private sync key");
@@ -2379,6 +2554,8 @@
       put("sync", document.getElementById("syncText").textContent);
       put("tiles", `${state.watchTiles.length} tiles`);
       put("watchlink", "Preview and link");
+      const cm = seen.key === currentDocId ? Object.keys(seen.months).filter(ym => seen.months[ym].h && ym !== "undated").sort().reverse() : [];
+      document.getElementById("setSyncMonths").textContent = cm.length ? `Saved in the cloud month by month: ${cm.slice(0, 12).map(formatMonthTitle).join(", ")}${cm.length > 12 ? ` and ${cm.length - 12} earlier` : ""}.` : "";
       const last = Number(state.lastBackupAt) || 0, days = Math.floor((Date.now() - last) / 86400000);
       const when = !last ? "No backup yet" : (days < 1 ? "Last backup today" : `Last backup ${days} day${days > 1 ? "s" : ""} ago`);
       put("backup", when, !last || days > 7);
@@ -4916,44 +5093,9 @@
         // cached copy, and the status would stay on "Syncing..." although everything is up to date.
         unsubscribeSnapshot = docRef.onSnapshot({ includeMetadataChanges: true }, s => {
           if (myRef !== docRef || s.metadata.hasPendingWrites) return;
-          const fromServer = !s.metadata.fromCache;
-          if (!s.exists) {
-            if (fromServer) { localStorage.removeItem(NEVER_SYNCED_KEY); pushMerged(); }
-            return;
-          }
-          const raw = s.data();
-          // Data was moved to a private key from another device → follow it, never overwrite it
-          if (followMove(raw)) return;
-          if (!raw || !Array.isArray(raw.transactions)) return;
-
-          if (localStorage.getItem(NEVER_SYNCED_KEY) === "1") {
-            // New device: take the cloud data as it is (keep only entries typed here before the first sync)
-            if (pendingPush) {
-              const userOnly = clone(state);
-              SYNC_COLLS.forEach(c => { userOnly[c] = (userOnly[c] || []).filter(x => x._u); });
-              userOnly.deleted = {}; userOnly.orderAt = {}; userOnly.monthBudgets = {}; userOnly.mbStamp = {};
-              state = mergeStates(userOnly, raw);
-            } else {
-              state = normalizeState(clone(raw));
-            }
-            const hadLocal = pendingPush;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            takeSnapshot();
-            renderAll();
-            if (fromServer) {
-              localStorage.removeItem(NEVER_SYNCED_KEY);
-              if (hadLocal) pushMerged(); else { setPending(false); setSyncStatus("synced", "Cloud Synced"); }
-            }
-            return;
-          }
-
-          const localHasMore = absorbCloud(raw);
-          if (localHasMore || pendingPush) {
-            if (fromServer) pushMerged();
-            else setPending(true);
-          } else if (fromServer) {
-            setSyncStatus("synced", "Cloud Synced");
-          }
+          // This device keeps its own full copy, so only real answers from the server matter here
+          if (s.metadata.fromCache) return;
+          onCloudMain(s.exists ? s.data() : null);
         }, err => {
           console.error(err);
           setSyncStatus("error", hasPrivateKey(docId) ? "Check Rules" : "Open device link");
@@ -4977,12 +5119,21 @@
       const key = "rk_" + [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
       try {
         setSyncStatus("syncing", "Securing...");
-        state.updatedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        await db.collection("expense_trackers").doc(key).set(state);
-        // Replace the old document with only a pointer (no expense data left there)
-        await docRef.set({ movedTo: key, updatedAt: 0 });
-        localStorage.setItem(FB_DOC_KEY, key);
+        // First bring in everything the cloud has, then save it all under the new name
+        if (!(await pushMerged()) || pendingPush) throw new Error("Could not read the latest data. Try again when the sync dot is green.");
+        const oldRef = docRef, oldMonths = Object.keys(seen.months);
+        const parts = splitState(state), index = {}, stamp = Date.now() + "-new";
+        for (const ym of Object.keys(parts.months)) {
+          await monthDoc(key, ym).set(Object.assign({}, parts.months[ym], { updatedAt: Date.now() }));
+          index[ym] = stamp;
+        }
+        await db.collection("expense_trackers").doc(key).set(Object.assign({}, parts.main, { split: 2, months: index, updatedAt: Date.now() }));
+        localStorage.setItem(FB_DOC_KEY, key);   // remember the new key before the old place is emptied
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+        // Leave no expense data at the old place. From the old public address the other devices follow by themselves;
+        // from a leaked key they must not, or whoever has the old link would find the new key there.
+        await oldRef.set(hasPrivateKey(cur) ? { retired: true, updatedAt: 0 } : { movedTo: key, updatedAt: 0 });
+        for (const ym of oldMonths.concat("before_split")) await monthDoc(cur, ym).set({ retired: true });
         await initFirebase(currentFbCfg || DEFAULT_FIREBASE_CONFIG, key);
         renderSettings();
         showToast("Private key created");
@@ -5030,31 +5181,16 @@
 
     async function forcePushCloud() {
       if (!docRef) return alert("Connect Firebase first.");
-      // Now merges instead of overwriting, so entries from other devices are never wiped
-      await pushMerged();
-      showToast(pendingPush ? "Saved on device · will sync when online" : "Local data merged into Cloud");
+      // Merges instead of overwriting, so entries from other devices are never wiped
+      const ok = await pushMerged();
+      showToast(ok ? "Local data merged into Cloud" : "Saved on device · will sync when online");
     }
 
     async function forcePullCloud() {
       if (!docRef) return showToast("Not connected");
-      setSyncStatus("syncing", "Pulling...");
-      try {
-        const snap = await docRef.get({ source: "server" });
-        if (snap.exists && followMove(snap.data())) return;
-        if (snap.exists && Array.isArray(snap.data().transactions)) {
-          // Merge (not replace), so entries saved on this device while offline are kept
-          const localHasMore = absorbCloud(snap.data());
-          if (localHasMore || pendingPush) await pushMerged();
-          else setSyncStatus("synced", "Cloud Synced");
-          showToast("Synced latest from Cloud");
-        } else {
-          setSyncStatus("synced", "Cloud Synced");
-          showToast("No cloud data yet");
-        }
-      } catch (err) {
-        setSyncStatus("syncing", "Offline · saved on device");
-        showToast("No internet · your entries are safe on this device");
-      }
+      // Merges (not replaces), so entries saved on this device while offline are kept
+      const ok = await pushMerged();
+      showToast(ok ? "Synced latest from Cloud" : "Not synced yet · your entries are safe on this device");
     }
 
     function escapeHtml(str) {
