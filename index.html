@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
   <title>Monthly & Daily Expense Tracker</title>
 
   <!-- Chart.js for Graphs -->
@@ -1042,6 +1045,30 @@
       .set-save { bottom: 0; }
     }
 
+    .feel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .feel-row button { min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+    .feel-row button.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+    #wDone .fl { display: none; gap: calc(3 * var(--u)); margin-bottom: calc(3 * var(--u)); }
+    #wDone .fl button { min-width: calc(34 * var(--u)); height: calc(14 * var(--u)); background: #134e4a; font-size: calc(4.8 * var(--u)); }
+
+    .ov-note { font-size: .86rem; font-weight: 600; line-height: 1.4; color: #e2f5f2; margin: 12px 0 2px; cursor: pointer; }
+    .ov-note:empty { display: none; }
+    .mm-note { font-size: .92rem; font-weight: 600; margin: 4px 0 10px; }
+    .mm-note.bad { color: var(--danger); }
+    .mm-note.good { color: var(--primary); }
+    .mm-bar { display: flex; gap: 2px; height: 10px; border-radius: 6px; overflow: hidden; background: var(--border); margin-bottom: 4px; }
+    .mm-bar i { display: block; height: 100%; }
+    .mm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
+    #weekCard i.emi { background: #64748b; } #weekCard i.bil { background: #8b5cf6; } #weekCard i.emo { background: #f59e0b; } #weekCard i.oth { background: #2563eb; } #weekCard i.left { background: #14b8a6; }
+    #weekCard small { color: var(--muted); font-weight: 600; }
+    #weekCard small.text-danger { color: var(--danger); } #weekCard small.text-success { color: #16a34a; }
+    .mm-bar { margin-top: 10px; }
+    .mm-more summary { cursor: pointer; color: var(--primary); font-size: .84rem; font-weight: 600; padding: 12px 0 6px; border-top: 1px solid var(--border); }
+    .mm-past strong { text-align: right; }
+    .link-btn { background: none; border: 0; color: var(--primary); font: inherit; font-size: .84rem; font-weight: 600; padding: 10px 0 2px; min-height: 40px; cursor: pointer; }
+    #emiResult .wk-line { gap: 12px; }
+    #emiResult .wk-line strong { text-align: right; flex: none; }
+
     /* No sideways movement on phones */
     html, body { overflow-x: clip; overscroll-behavior-x: none; }
     .btn-row .mini-btn { white-space: normal; text-align: left; }
@@ -1138,6 +1165,7 @@
     <div class="am" id="wDoneAmt"></div>
     <div class="nm" id="wDoneName"></div>
     <div class="al" id="wDoneAlert"></div>
+    <div class="fl" id="wDoneFeel"><button onclick="event.stopPropagation(); watchFeel('need')">Need</button><button onclick="event.stopPropagation(); watchFeel('want')">Emotion</button></div>
     <button onclick="event.stopPropagation(); watchUndo()">↩ Undo</button>
   </div>
 
@@ -1172,6 +1200,7 @@
           <div><span>Core left</span><b id="ovLeft">₹0</b></div>
           <div><span>Month total</span><b id="ovMonth">₹0</b></div>
         </div>
+        <div id="ovNote" class="ov-note" onclick="document.getElementById('weekCard').scrollIntoView({ block: 'center', behavior: 'smooth' })"></div>
         <div class="row">
           <button onclick="openIncomeModal()">+ Income</button>
           <button id="ovMoreBtn" onclick="toggleOverviewDetails()">Details ▾</button>
@@ -1231,6 +1260,7 @@
           <button class="mini-btn primary" type="submit">+ Park</button>
         </form>
         <div id="wishList"></div>
+        <button type="button" class="link-btn" onclick="openEmiCheck()">Buying it on EMI? Check first</button>
       </div>
       </div>
       <div class="dash-main">
@@ -1322,10 +1352,14 @@
     <!-- TAB 4: BUDGETS, CUSTOMIZE & CLOUD SYNC -->
     <section id="view-settings" class="view">
       <div id="setMenu">
+        <div class="set-list" id="installCard" style="margin-bottom:14px;">
+          <button class="set-item" onclick="installApp()"><span class="sec-ico" style="background:#0f766e2e;">📲</span><span class="mid"><b>Install as an app</b><small id="installSub">Opens full screen, without the browser's bars</small></span><span class="chev side"></span></button>
+        </div>
         <div class="set-group">Money</div>
         <div class="set-list">
           <button class="set-item" data-open="budget" onclick="openSetting('budget')"><span class="sec-ico" style="background:#0d94882e;">🎯</span><span class="mid"><b>Budgets</b><small id="setSub-budget"></small></span><span class="chev side"></span></button>
           <button class="set-item" data-open="sections" onclick="openSetting('sections')"><span class="sec-ico" style="background:#2563eb2e;">🗂️</span><span class="mid"><b>Sections & Categories</b><small id="setSub-sections"></small></span><span class="chev side"></span></button>
+          <button class="set-item" onclick="openEmiCheck()"><span class="sec-ico" style="background:#dc26262e;">🧮</span><span class="mid"><b>New EMI Check</b><small>Can your income carry one more EMI?</small></span><span class="chev side"></span></button>
           <button class="set-item" data-open="rem" onclick="openSetting('rem')"><span class="sec-ico" style="background:#d977062e;">🔔</span><span class="mid"><b>Reminders & EMIs</b><small id="setSub-rem"></small></span><span class="chev side"></span></button>
         </div>
         <div class="set-group">Devices</div>
@@ -1530,6 +1564,13 @@
             </div>
           </div>
         </div>
+        <div class="form-group" id="txFeelBox" style="display:none;">
+          <label>Need or emotion? (optional)</label>
+          <div class="feel-row">
+            <button type="button" data-feel="need" onclick="setTxFeel('need')">Need</button>
+            <button type="button" data-feel="want" onclick="setTxFeel('want')">Emotion</button>
+          </div>
+        </div>
         <div class="form-group">
           <label>Payment Mode</label>
           <select id="txMode" onchange="txAuto.modeTouched = true">
@@ -1719,6 +1760,25 @@
           <button type="submit" class="btn">✓ Log & Set Next Due</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- New EMI check: only calculates, saves nothing in your entries -->
+  <div class="modal-backdrop" id="emiModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>New EMI Check</h3>
+        <button class="icon-btn" onclick="document.getElementById('emiModal').classList.remove('open')">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label>New EMI per month (₹)</label><input type="number" id="emiNew" min="0" step="any" inputmode="decimal" placeholder="e.g., 2500" oninput="renderEmiCheck()" /></div>
+        <div class="form-group"><label>For how many months?</label><input type="number" id="emiMonths" min="0" step="1" inputmode="numeric" placeholder="e.g., 12" oninput="renderEmiCheck()" /></div>
+        <div class="form-group"><label>EMIs running now (₹)</label><input type="number" id="emiNow" min="0" step="any" inputmode="decimal" oninput="renderEmiCheck()" /></div>
+        <div class="form-group"><label>Monthly income (₹)</label><input type="number" id="emiIncome" min="0" step="any" inputmode="decimal" placeholder="Type your income" oninput="renderEmiCheck()" /></div>
+      </div>
+      <div class="form-group"><label>Cash price, if you know it (₹)</label><input type="number" id="emiPrice" min="0" step="any" inputmode="decimal" placeholder="Shows the extra cost of the EMI" oninput="renderEmiCheck()" /></div>
+      <div id="emiResult" aria-live="polite"></div>
+      <p class="set-note" id="emiSource"></p>
     </div>
   </div>
 
@@ -2530,16 +2590,44 @@
       renderSettings();
       view.classList.add("detail");
       window.scrollTo(0, 0);
-      if (window.innerWidth < 900 && !(history.state && history.state.set)) history.pushState({ set: 1 }, "");
+      matchBackSteps();
     }
     function closeSetting() {
       document.getElementById("view-settings").classList.remove("detail");
       window.scrollTo(0, 0);
-      if (history.state && history.state.set) history.back();
+      matchBackSteps();
+    }
+
+    // ---- Phone's Back button: goes one step back inside the app; only Overview itself closes the app. ----
+    // Steps that can be open: another tab, a settings page, the watch screen (opened from the phone), a form.
+    const startedAsWatch = new URLSearchParams(location.search).get("watch") === "1";
+    let backJump = false;
+    function openSteps() {
+      const steps = [], b = document.body.classList;
+      const view = document.querySelector(".view.active");
+      if (view && view.id !== "view-dashboard") steps.push(() => { switchTab("dashboard"); window.scrollTo(0, 0); });
+      if (view && view.id === "view-settings" && view.classList.contains("detail") && window.innerWidth < 900)
+        steps.push(() => { view.classList.remove("detail"); window.scrollTo(0, 0); });
+      if (b.contains("watch-mode") && !startedAsWatch && enteredWatch) steps.push(() => toggleWatchMode(false));
+      document.querySelectorAll(".modal-backdrop.open").forEach(m => steps.push(() => m.classList.remove("open")));
+      return steps;
+    }
+    // Keeps the browser's history exactly as deep as the number of open steps
+    function matchBackSteps() {
+      const st = history.state || {};
+      if (backJump || st.ws) return;
+      const want = openSteps().length, have = st.d || 0;
+      if (want > have) for (let i = have + 1; i <= want; i++) history.pushState({ d: i }, "");
+      else if (want < have) { backJump = true; history.go(want - have); }
     }
     window.addEventListener("popstate", () => {
-      if (!(history.state && history.state.set)) document.getElementById("view-settings").classList.remove("detail");
+      if (backJump) { backJump = false; return matchBackSteps(); }
+      const st = history.state || {};
+      if (st.ws) return;
+      for (let steps = openSteps(); steps.length > (st.d || 0); steps = steps.slice(0, -1)) steps[steps.length - 1]();
     });
+    document.addEventListener("click", () => setTimeout(matchBackSteps, 0));
+    document.addEventListener("submit", () => setTimeout(matchBackSteps, 0));
 
     // One line under every menu item, so most answers are visible without opening it
     function renderSettingsMenu() {
@@ -2588,7 +2676,9 @@
     let watchHeld = false;
     let watchSyncErr = "";
 
+    let enteredWatch = false;   // true when the watch screen was opened from the normal app
     function toggleWatchMode(enable) {
+      enteredWatch = !!enable;
       document.body.classList.toggle("watch-mode", enable);
       window.scrollTo(0, 0);
       if (enable) renderWatchMode();
@@ -2709,7 +2799,7 @@
     // ---- Sheets (picker / number pad). The watch's back swipe closes them. ----
     function showWatchSheet(id) {
       document.querySelectorAll(".w-sheet").forEach(s => s.classList.toggle("open", s.id === id));
-      if (!(history.state && history.state.ws)) history.pushState({ ws: 1 }, "");
+      if (!(history.state && history.state.ws)) history.pushState({ ws: 1, d: (history.state || {}).d || 0 }, "");
     }
     function hideWatchSheets() {
       document.querySelectorAll(".w-sheet").forEach(s => s.classList.remove("open"));
@@ -2775,7 +2865,7 @@
       grid.addEventListener("contextmenu", e => e.preventDefault());
     })();
 
-    function watchInstantLog(sectionId, categoryId, note, amount, mode = "UPI", date = getLocalDateStr(), remId = "", wishId = "") {
+    function watchInstantLog(sectionId, categoryId, note, amount, mode = "UPI", date = getLocalDateStr(), remId = "", wishId = "", askFeel = false) {
       const tx = {
         id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         date,
@@ -2807,10 +2897,19 @@
         }
         persistState(true);
         renderAll();
-      });
+      }, askFeel && asksFeel(sectionId) ? tx.id : "");
     }
 
-    function showWatchDone(title, amount, line, alert, undoFn) {
+    let watchFeelTx = "";
+    function watchFeel(v) {
+      const t = state.transactions.find(x => x.id === watchFeelTx);
+      if (t) { t.feel = v; persistState(true); renderAll(); buzz(20); }
+      hideWatchDone();
+    }
+
+    function showWatchDone(title, amount, line, alert, undoFn, feelTx = "") {
+      watchFeelTx = feelTx;
+      document.getElementById("wDoneFeel").style.display = feelTx ? "flex" : "none";
       watchUndoFn = undoFn;
       buzz(alert ? [300, 100, 300] : [90, 60, 90]); // two short pulses = saved, two long = budget warning
       document.getElementById("wDoneOk").textContent = title;
@@ -2822,7 +2921,7 @@
       al.classList.toggle("over", !!(alert && alert.over));
       document.getElementById("wDone").classList.add("open");
       clearTimeout(watchDoneTimer);
-      watchDoneTimer = setTimeout(hideWatchDone, alert ? 6000 : 3500);
+      watchDoneTimer = setTimeout(hideWatchDone, alert || feelTx ? 6000 : 3500);
     }
 
     function hideWatchDone() {
@@ -2955,7 +3054,7 @@
           renderAll();
         });
       }
-      watchInstantLog(c.sectionId, c.categoryId, c.note, amt, c.mode, getLocalDateStr(d), c.remId, c.wishId);
+      watchInstantLog(c.sectionId, c.categoryId, c.note, amt, c.mode, getLocalDateStr(d), c.remId, c.wishId, true);
     }
 
     // When the watch screen wakes up: show today's numbers again and send anything still waiting
@@ -3026,14 +3125,59 @@
       return d === 0 ? "Same as the 7 days before" : `${formatINR(Math.abs(d))} ${d < 0 ? "less" : "more"} than the 7 days before`;
     }
 
+    // ---- The month in one card: where the income went, and one thing worth noticing ----
+    function monthMoney(ym) {
+      const emi = emiSections(), txs = getMonthTransactions(ym);
+      const add = list => list.reduce((a, t) => a + (Number(t.amount) || 0), 0);
+      const m = { ym, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total };
+      const fixed = state.sections.filter(s => s.isFixed && !emi.includes(s.id)).map(s => s.id);
+      m.bills = add(txs.filter(t => fixed.includes(t.sectionId)));
+      m.other = m.spent - m.emi - m.bills - m.emotion;
+      m.left = m.income - m.spent;
+      return m;
+    }
+
+    // Exactly one sentence, the most important one first
+    function moneyNote(m, week) {
+      if (!m.spent) return { text: "No entries in this month yet." };
+      if (m.income && m.left < 0) return { bad: true, text: `Spending is ${formatINR(-m.left)} more than this month's income.` };
+      const emi = emiSections(), spentBy = {};
+      getMonthTransactions(m.ym).forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
+      const over = state.categories.filter(c => !emi.includes(c.sectionId))
+        .map(c => { const b = getCatBudget(c, m.ym); return { name: c.name, by: b > 0 ? (spentBy[c.id] || 0) - b : 0 }; })
+        .sort((a, b) => b.by - a.by)[0];
+      if (over && over.by >= 1) return { bad: true, text: `${over.name} is ${formatINR(over.by)} over its budget.` };
+      const isNow = m.ym === getLocalYearMonth(new Date());
+      if (m.emotion) return { text: `${formatINR(m.emotion)} went on emotion.${isNow ? " Next time, park it in the Wait List for a day first." : ""}` };
+      if (isNow && week.prev && week.total > week.prev * 1.2 && week.top.length) return { text: `This week is higher than last week, mostly ${getCategoryDisplay(week.top[0][0]).name}.` };
+      if (!m.income) return { text: "Add your income to see how much is left." };
+      return { good: true, text: "No category is over its budget." };
+    }
+
+    let moneyMore = false;
     function renderWeekCard() {
-      const w = weekSummary();
-      const cls = !w.prev ? "" : (w.total > w.prev ? "text-danger" : "text-success");
+      const m = monthMoney(currentMonth), w = weekSummary(), note = moneyNote(m, w);
+      const ov = document.getElementById("ovNote");
+      ov.textContent = m.spent && !note.good ? "💡 " + note.text : "";
+      const base = Math.max(m.income, m.spent, 1);
+      const parts = [["EMIs", m.emi, "emi"], ["Rent, bills, other fixed", m.bills, "bil"], ["Daily spending", m.other, "oth"], ["Emotion", m.emotion, "emo"]].filter(p => p[1] > 0);
+      if (m.income && m.left > 0) parts.push(["Left", m.left, "left"]);
+      const share = v => m.income ? ` <small>${Math.round(v / m.income * 100)}%</small>` : "";
+      const [y, mo] = currentMonth.split("-").map(Number);
+      const past = [1, 2, 3].map(i => monthMoney(getLocalYearMonth(new Date(y, mo - 1 - i, 1)))).filter(x => x.spent || x.income);
+      const wCls = !w.prev ? "" : (w.total > w.prev ? "text-danger" : "text-success");
       document.getElementById("weekCard").innerHTML = `
-        <div class="wk-top"><strong>📅 Last 7 Days</strong><span class="big">${formatINR(w.total)}</span></div>
-        <div class="${cls}" style="font-size:0.84rem;font-weight:700;margin:2px 0 8px;">${weekCompareText(w)}</div>
-        ${w.top.map(([id, a]) => `<div class="wk-line"><span>${escapeHtml(getCategoryDisplay(id).name)}</span><strong>${formatINR(a)}</strong></div>`).join("")}
-        <div class="budget-hint" style="margin-top:6px;">EMI, rent and other fixed sections are not counted.</div>`;
+        <div class="wk-top"><strong>📅 ${formatMonthTitle(currentMonth)}</strong><span class="big">${m.income ? (m.left >= 0 ? `${formatINR(m.left)} left` : `${formatINR(-m.left)} short`) : `${formatINR(m.spent)} spent`}</span></div>
+        ${note.good || !m.spent ? `<div class="mm-note ${note.good ? "good" : ""}">${escapeHtml(note.text)}</div>` : ""}
+        ${parts.length ? `<div class="mm-bar" aria-hidden="true">${parts.map(p => `<i class="${p[2]}" style="width:${(p[1] / base * 100).toFixed(1)}%"></i>`).join("")}</div>` : ""}
+        ${parts.map(p => `<div class="wk-line"><span><i class="mm-dot ${p[2]}"></i>${p[0]}</span><strong>${formatINR(p[1])}${share(p[1])}</strong></div>`).join("")}
+        <div class="wk-line mm-week"><span>Last 7 days<br><small class="${wCls}">${weekCompareText(w)}</small></span><strong>${formatINR(w.total)}</strong></div>
+        <details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>More</summary>
+          ${w.top.length ? `<div class="budget-hint">Most spent in the last 7 days, without fixed bills</div>` : ""}
+          ${w.top.map(([id, a]) => `<div class="wk-line"><span>${escapeHtml(getCategoryDisplay(id).name)}</span><strong>${formatINR(a)}</strong></div>`).join("")}
+          ${past.length ? `<div class="budget-hint" style="margin-top:8px;">Months before</div>` : ""}
+          ${past.map(p => `<div class="wk-line mm-past"><span>${formatMonthTitle(p.ym)}</span><strong>${formatINR(p.spent)} spent${p.income ? `<br><small>${formatINR(Math.abs(p.left))} ${p.left >= 0 ? "left" : "short"}</small>` : ""}${p.emotion ? `<br><small>${formatINR(p.emotion)} on emotion</small>` : ""}</strong></div>`).join("")}
+        </details>`;
     }
 
     // ---- Wait list ----
@@ -3115,6 +3259,67 @@
             </div>
           </div>`;
       }).join("");
+    }
+
+    // ---- New EMI check. It only calculates; nothing is logged or synced. ----
+    const EMI_INCOME_KEY = "expense_emi_income"; // the income typed here stays on this device
+    function emiSections() { return state.sections.filter(s => s.id === "emi" || /\bemis?\b|loan|debt/i.test(s.name)).map(s => s.id); }
+
+    // EMIs running now: each EMI category's active reminders, else its budget, else what was paid last month
+    function runningEmis() {
+      const perMonth = { monthly: 1, quarterly: 1 / 3, half_yearly: 1 / 6, yearly: 1 / 12 };
+      const secs = emiSections(), now = getLocalYearMonth(new Date());
+      const [y, m] = now.split("-").map(Number), prev = getLocalYearMonth(new Date(y, m - 2, 1));
+      return state.categories.filter(c => secs.includes(c.sectionId)).reduce((sum, c) => {
+        const rems = state.reminders.filter(x => x.categoryId === c.id);
+        if (rems.length) return sum + rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0);
+        const paid = getMonthTransactions(prev).filter(t => t.categoryId === c.id).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+        return sum + (getCatBudget(c, now) || paid);
+      }, 0);
+    }
+    // Everything except EMIs in the last finished month
+    function usualOtherSpend() {
+      const d = new Date(), secs = emiSections();
+      return getMonthTransactions(getLocalYearMonth(new Date(d.getFullYear(), d.getMonth() - 1, 1)))
+        .filter(t => !secs.includes(t.sectionId)).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+    }
+    function recordedIncome() {
+      const d = new Date();
+      for (let i = 0; i < 3; i++) {
+        const sum = getMonthIncome(getLocalYearMonth(new Date(d.getFullYear(), d.getMonth() - i, 1))).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+        if (sum > 0) return sum;
+      }
+      return 0;
+    }
+    function openEmiCheck() {
+      const set = (id, v) => { document.getElementById(id).value = v ? Math.round(v) : ""; };
+      set("emiNew", 0); set("emiMonths", 0); set("emiPrice", 0);
+      set("emiNow", runningEmis());
+      set("emiIncome", Number(localStorage.getItem(EMI_INCOME_KEY)) || recordedIncome());
+      renderEmiCheck();
+      document.getElementById("emiModal").classList.add("open");
+    }
+    function renderEmiCheck() {
+      const val = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+      const add = val("emiNew"), months = val("emiMonths"), now = val("emiNow"), income = val("emiIncome"), price = val("emiPrice");
+      if (income && income !== Math.round(recordedIncome())) localStorage.setItem(EMI_INCOME_KEY, income);
+      else localStorage.removeItem(EMI_INCOME_KEY);
+      document.getElementById("emiSource").textContent = "Running EMIs come from your EMI reminders and budgets, income from your income entries. Correct them if they look wrong. Below 35% is a common rule of thumb, not financial advice.";
+      const box = document.getElementById("emiResult");
+      if (!income) { box.innerHTML = `<div class="budget-hint">Type your monthly income to see the result.</div>`; return; }
+      const pct = x => Math.round(x / income * 100), after = pct(now + add);
+      const other = usualOtherSpend(), left = income - now - add - other;
+      let cls = "ok", say = add ? "Within the usual limit" : "Your EMIs are within the usual limit";
+      if (after > 50) { cls = "over"; say = add ? "Better not to take it now" : "Over half your income already goes to EMIs"; }
+      else if (after > 35) { cls = "warn"; say = add ? "Tight. Finish an old EMI first" : "Your EMIs are already above the usual limit"; }
+      if (add && other && left < 0) { cls = "over"; say = "Better not to take it now"; }
+      const row = (a, b, c = "") => `<div class="wk-line"><span>${a}</span><strong class="${c}">${b}</strong></div>`;
+      box.innerHTML = `<div style="margin-bottom:8px;"><span class="badge ${cls}">${say}</span></div>`
+        + row("EMIs now", `${formatINR(now)} · ${pct(now)}% of income`)
+        + (add ? row("With the new EMI", `${formatINR(now + add)} · ${after}% of income`) : "")
+        + (other ? row("Left after EMIs and last month's other spending", formatINR(left), left < 0 ? "text-danger" : "") : "")
+        + (add && months ? row(`You pay in ${months} months`, formatINR(add * months)) : "")
+        + (add && months && price ? (add * months > price ? row("Extra over the cash price", formatINR(add * months - price), "text-danger") : row("Extra over the cash price", "None")) : "");
     }
 
     // ---- Wait list on the watch ----
@@ -3530,7 +3735,7 @@
           return `
             <button class="day-row ${cls}" onclick="editTransaction('${t.id}')">
               ${dayIcon(sec)}
-              <span class="mid"><b>${escapeHtml(title)}</b><small>${escapeHtml(under)}${(t.mode || "UPI") === "UPI" ? "" : " · " + escapeHtml(t.mode)}</small></span>
+              <span class="mid"><b>${escapeHtml(title)}</b><small>${t.feel === "want" ? "Emotion · " : ""}${escapeHtml(under)}${(t.mode || "UPI") === "UPI" ? "" : " · " + escapeHtml(t.mode)}</small></span>
               <span class="amt">${formatINR(t.amount)}</span>
             </button>`;
         };
@@ -3828,6 +4033,7 @@
       resetTxAuto();
       txAuto.amountTyped = true;
       txAuto.modeTouched = true;
+      txFeel = tx.feel || "";
       setTxCategory(tx.sectionId, tx.categoryId, true);
       document.getElementById("txModal").classList.add("open");
     }
@@ -3987,10 +4193,31 @@
       renderAutoCat();
     }
 
+    // Asked only for optional spending (not core, not fixed): was it a need or an emotion?
+    function asksFeel(sectionId) {
+      const s = state.sections.find(x => x.id === sectionId);
+      return !!s && !s.isCore && !s.isFixed && s.id !== "water";
+    }
+    let txFeel = "";
+    function setTxFeel(v) {
+      txFeel = txFeel === v ? "" : v;
+      paintTxFeel();
+    }
+    function paintTxFeel() {
+      const show = !!document.getElementById("txCategory").value && asksFeel(document.getElementById("txSection").value);
+      document.getElementById("txFeelBox").style.display = show ? "" : "none";
+      document.querySelectorAll("#txFeelBox [data-feel]").forEach(b => b.classList.toggle("on", b.dataset.feel === txFeel));
+    }
+    function emotionSpend(ym = currentMonth) {
+      const list = getMonthTransactions(ym).filter(t => t.feel === "want");
+      return { count: list.length, total: list.reduce((a, t) => a + (Number(t.amount) || 0), 0) };
+    }
+
     let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
 
     function resetTxAuto() {
       txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
+      txFeel = "";
       document.getElementById("txManualCat").style.display = "none";
       clearTxCategory();
       renderAutoCat();
@@ -4045,6 +4272,7 @@
     }
 
     function renderAutoCat() {
+      paintTxFeel();
       const box = document.getElementById("txAutoBox");
       const catId = document.getElementById("txCategory").value;
       const typed = document.getElementById("txNote").value.trim();
@@ -4106,14 +4334,15 @@
         return showToast("Pick a category once, next time it fills itself", 3500);
       }
 
+      const extra = txFeel && asksFeel(sectionId) ? { feel: txFeel } : {};
       if (id) {
         const idx = state.transactions.findIndex(t => t.id === id);
-        if (idx !== -1) state.transactions[idx] = { id, date, sectionId, categoryId, amount, note, mode };
+        if (idx !== -1) state.transactions[idx] = { id, date, sectionId, categoryId, amount, note, mode, ...extra };
         showToast("Expense updated");
       } else {
         state.transactions.push({
           id: "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          date, sectionId, categoryId, amount, note, mode
+          date, sectionId, categoryId, amount, note, mode, ...extra
         });
         if (pendingWishId) setWishStatus(pendingWishId, "bought");
         toastLogged(`Logged ${formatINR(amount)}`, categoryId, date);
@@ -5197,6 +5426,34 @@
       return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    // =========================================================================
+    // INSTALL AS AN APP (manifest.json, sw.js and icon-512.png sit beside this file)
+    // =========================================================================
+    let installEvent = null;
+    const asApp = window.matchMedia("(display-mode: standalone)");
+    function showInstallCard() {
+      document.getElementById("installCard").style.display = (asApp.matches || navigator.standalone) ? "none" : "";
+    }
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
+    window.addEventListener("appinstalled", () => {
+      installEvent = null;
+      document.getElementById("installSub").textContent = "Installed. Open it from your phone's app list";
+    });
+    async function installApp() {
+      if (installEvent) {
+        const e = installEvent;
+        installEvent = null;   // the browser allows each offer to be used once
+        e.prompt();
+        await e.userChoice;
+        return;
+      }
+      alert("Open your browser's menu and choose \"Install app\", or \"Add page to\" and then \"Home screen\".\n\nIf you do not see it, refresh this page and try again.");
+    }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("sw.js").catch(e => console.error("Offline helper not ready:", e));
+    }
+    showInstallCard();
+
     // Theme & Event Listeners
     // Also tints the phone's browser bar to match the page
     function paintTheme() {
@@ -5220,7 +5477,7 @@
       paintTheme();
     }
 
-    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal"].forEach(modalId => {
+    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal"].forEach(modalId => {
       document.getElementById(modalId).addEventListener("click", (e) => {
         if (e.target.id === modalId) e.target.classList.remove("open");
       });
@@ -5245,6 +5502,7 @@
 
       showOverviewDetails(localStorage.getItem("expense_overview_open") === "1");
       renderAll();
+      if (!(history.state && history.state.ws)) matchBackSteps();   // after a refresh the app starts on Overview again
 
       const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
       const savedDoc = localStorage.getItem(FB_DOC_KEY) || DEFAULT_SYNC_DOC_ID;
