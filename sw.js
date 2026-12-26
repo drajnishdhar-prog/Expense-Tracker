@@ -1,6 +1,6 @@
 // Lets the Expense Tracker install as an app and open without internet.
 // It only keeps the app's own files. Your expenses never pass through here.
-const CACHE = "expense-app-v1";
+const CACHE = "expense-app-v2";
 const PAGE = "./index.html";
 const LIBS = [
   "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js",
@@ -50,5 +50,5 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
   const scope = new URL(self.registration.scope), url = new URL(req.url);
   if (req.mode === "navigate" && url.origin === scope.origin && [scope.pathname, scope.pathname + "index.html"].includes(url.pathname)) event.respondWith(page());
-  else if (LIBS.includes(req.url) || url.href === scope.href + "icon-512.png") event.respondWith(savedFirst(req));
+  else if (LIBS.includes(req.url)) event.respondWith(savedFirst(req));
 });
