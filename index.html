@@ -885,6 +885,10 @@
     .auto-cat .got { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .auto-cat .got strong { font-size: 1rem; }
     .auto-cat .got small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .all-cats { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; border-top: 1px solid var(--border); }
+    .all-cats .sec { font-size: .8rem; font-weight: 700; color: var(--muted); margin-top: 14px; }
+    .auto-chips button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .auto-chips button.new { border-style: dashed; color: var(--primary); background: transparent; }
     .auto-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .auto-chips button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 
@@ -1551,19 +1555,8 @@
           </div>
         </div>
         <div class="auto-cat" id="txAutoBox"></div>
-        <div id="txManualCat" style="display:none;">
-          <div class="form-group">
-            <label>Section</label>
-            <select id="txSection" onchange="txAuto.manual = true; populateCategoryDropdown(); renderAutoCat();"></select>
-          </div>
-          <div class="form-group">
-            <label>Category</label>
-            <div class="inline-add-row">
-              <select id="txCategory" style="flex:1;" onchange="txAuto.manual = true; renderAutoCat();"></select>
-              <button type="button" class="mini-btn" onclick="quickAddCategoryFromTxModal()" title="Create new category in this section">+ New</button>
-            </div>
-          </div>
-        </div>
+        <select id="txSection" hidden aria-hidden="true"></select>
+        <select id="txCategory" hidden aria-hidden="true"></select>
         <div class="form-group" id="txFeelBox" style="display:none;">
           <label>Need or emotion? (optional)</label>
           <div class="feel-row">
@@ -4087,7 +4080,8 @@
       fitness: "gym whey creatine supplement supplements multivitamin vitamin protein-powder dumbbell yoga जिम",
       ro_water: "ro ro-water water-can bisleri-can jar पानी-जार",
       emi_general: "emi loan ईएमआई लोन",
-      subscriptions_general: "subscription",
+      subscriptions_general: "hindu newspaper akhbar epaper magazine claude chatgpt gemini perplexity canva notion icloud google-one अखबार अख़बार",
+      subscriptions_fun: "youtube you-tube netflix prime hotstar jiohotstar sonyliv zee spotify gaana jiosaavn यूट्यूब नेटफ्लिक्स",
       ypt_app: "", alarmy_app: "",
       rent: "rent kiraya room-rent किराया",
       telecom: "recharge wifi broadband internet sim data-pack रिचार्ज वाईफाई",
@@ -4132,7 +4126,7 @@
       if (!words.length) return [];
       const cats = new Map(state.categories.filter(c => state.sections.some(s => s.id === c.sectionId)).map(c => [c.id, c]));
       const score = {};
-      const add = (id, n) => { if (cats.has(id)) score[id] = (score[id] || 0) + n; };
+      const add = (id, n) => { if (SUB_KINDS[id]) id = (subCategoryFor(id) || {}).id; if (cats.has(id)) score[id] = (score[id] || 0) + n; };
       const plain = x => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
       const key = plain(text);
       const vague = words.every(w => ASK_WORDS.has(w));
@@ -4213,12 +4207,11 @@
       return { count: list.length, total: list.reduce((a, t) => a + (Number(t.amount) || 0), 0) };
     }
 
-    let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
+    let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false };
 
     function resetTxAuto() {
-      txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [] };
+      txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false };
       txFeel = "";
-      document.getElementById("txManualCat").style.display = "none";
       clearTxCategory();
       renderAutoCat();
     }
@@ -4263,12 +4256,53 @@
 
     function pickAutoCat(catId) {
       const c = state.categories.find(x => x.id === catId);
+      txAuto.showAll = false;
       if (c) setTxCategory(c.sectionId, c.id, true);
     }
 
-    function toggleManualCat() {
-      const el = document.getElementById("txManualCat");
-      el.style.display = el.style.display === "none" ? "block" : "none";
+    // "All" / "Change": every category opens right here, one tap picks it
+    function toggleAllCats() {
+      txAuto.showAll = !txAuto.showAll;
+      if (txAuto.showAll && document.activeElement) document.activeElement.blur();   // puts the keyboard away
+      renderAutoCat();
+      if (txAuto.showAll) document.getElementById("txAutoBox").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    function allCatsHtml(chosen) {
+      return `<div class="all-cats">${state.sections.map(s => `
+        <div class="sec">${s.icon || ""} ${escapeHtml(s.name)}</div>
+        <div class="auto-chips">${state.categories.filter(c => c.sectionId === s.id).map(c =>
+          `<button type="button" class="${c.id === chosen ? "on" : ""}" onclick="pickAutoCat('${c.id}')">${escapeHtml(c.name)}</button>`).join("")}
+          <button type="button" class="new" onclick="newCatIn('${s.id}')">+ New</button></div>`).join("")}</div>`;
+    }
+    function newCatIn(secId) {
+      const before = document.getElementById("txSection").value, cat = document.getElementById("txCategory").value;
+      populateSectionDropdown(secId);
+      if (quickAddCategoryFromTxModal()) return;
+      populateSectionDropdown(before);   // cancelled: nothing changes
+      if (cat) populateCategoryDropdown(cat); else clearTxCategory();
+    }
+
+    // Subscriptions come in two kinds. If the category for one is missing, the form offers to add it.
+    const SUB_KINDS = {
+      subscriptions_general: { name: "Subscriptions", sub: "Work and study: news, apps", section: () => state.sections.find(s => s.id === "investments") || state.sections.find(s => s.isFixed && s.id !== "emi") },
+      subscriptions_fun: { name: "Entertainment Subscriptions", sub: "Video and music", section: () => state.sections.find(s => s.id === "non_essential") || state.sections.find(s => asksFeel(s.id)) }
+    };
+    function subCategoryFor(kind) {
+      const fun = kind === "subscriptions_fun";
+      return state.categories.find(c => c.id === kind)
+        || state.categories.find(c => c.id !== "subscriptions_general" && c.id !== "subscriptions_fun" && /\bsubscriptions\b/i.test(c.name) && asksFeel(c.sectionId) === fun);
+    }
+    function missingSubKind(text) {
+      const words = itemWords(text);
+      return Object.keys(SUB_KINDS).find(k => !subCategoryFor(k) && SUB_KINDS[k].section() && ITEM_WORDS[k].split(" ").some(w => words.some(x => sameWord(x, w)))) || "";
+    }
+    function addSubCategory(kind) {
+      const k = SUB_KINDS[kind];
+      state.categories.push({ id: kind, sectionId: k.section().id, name: k.name, sub: k.sub, budget: 0 });
+      persistState(true);
+      renderAll();
+      pickAutoCat(kind);
+      showToast(`Added "${k.name}"`);
     }
 
     function renderAutoCat() {
@@ -4277,14 +4311,18 @@
       const catId = document.getElementById("txCategory").value;
       const typed = document.getElementById("txNote").value.trim();
       const chip = c => `<button type="button" onclick="pickAutoCat('${c.id}')">${escapeHtml(c.name)}</button>`;
+      const kind = txAuto.manual || txAuto.showAll ? "" : missingSubKind(currentItem());
+      const offer = kind ? `<div class="auto-chips"><button type="button" class="new" onclick="addSubCategory('${kind}')">+ Add "${SUB_KINDS[kind].name}"</button></div>` : "";
       if (catId) {
         const cat = getCategoryDisplay(catId), sec = getSectionDisplay(document.getElementById("txSection").value);
         const item = currentItem();
         const better = betterCategory(item, catId);
-        const others = txAuto.manual || better ? [] : txAuto.options.filter(o => o.cat.id !== catId).slice(0, 2);
+        const others = txAuto.manual || better || txAuto.showAll ? [] : txAuto.options.filter(o => o.cat.id !== catId).slice(0, 2);
         box.innerHTML = `
           <div class="got"><div><strong>✓ ${escapeHtml(cat.name)}</strong><small>${sec.icon || ""} ${escapeHtml(sec.name)}</small></div>
-            <button type="button" class="mini-btn" onclick="toggleManualCat()">Change</button></div>
+            <button type="button" class="mini-btn" onclick="toggleAllCats()">${txAuto.showAll ? "Close" : "Change"}</button></div>
+          ${txAuto.showAll ? allCatsHtml(catId) : ""}
+          ${offer}
           ${others.length ? `<div class="auto-chips">${others.map(o => chip(o.cat)).join("")}</div>` : ""}
           ${better ? `<div class="nudge"><span><b>${escapeHtml(item)}</b> usually goes in <b>${escapeHtml(better.name)}</b>.</span>
             <span class="nb"><button type="button" class="mini-btn primary" onclick="pickAutoCat('${better.id}')">Move there</button><button type="button" class="mini-btn" onclick="keepCategory()">Keep</button></span></div>` : ""}`;
@@ -4293,19 +4331,22 @@
       const list = txAuto.options.length ? txAuto.options.map(o => o.cat) : (typed ? watchRecentCats(5) : []);
       box.innerHTML = `
         <div class="got"><span class="hint">${typed ? "Which category? Pick once, next time it fills itself." : "Section and category fill themselves when you type the item."}</span>
-          <button type="button" class="mini-btn" onclick="toggleManualCat()">All</button></div>
-        ${list.length ? `<div class="auto-chips">${list.map(chip).join("")}</div>` : ""}`;
+          <button type="button" class="mini-btn" onclick="toggleAllCats()">${txAuto.showAll ? "Close" : "All"}</button></div>
+        ${offer}
+        ${txAuto.showAll ? allCatsHtml("") : list.length ? `<div class="auto-chips">${list.map(chip).join("")}</div>` : ""}`;
     }
 
     function quickAddCategoryFromTxModal() {
       const secId = document.getElementById("txSection").value;
       if (!state.sections.some(s => s.id === secId)) {
-        return showToast("Select an active section first");
+        showToast("Select an active section first");
+        return false;
       }
       const secName = getSectionDisplay(secId).name;
       const name = prompt(`New category name inside "${secName}":`);
-      if (!name || !name.trim()) return;
+      if (!name || !name.trim()) return false;
       const id = "cat_" + Date.now();
+      txAuto.showAll = false;
       state.categories.push({ id, sectionId: secId, name: name.trim(), sub: "", budget: 0 });
       persistState(true);
       populateCategoryDropdown(id);
@@ -4313,6 +4354,7 @@
       renderAutoCat();
       renderAll();
       showToast(`Added "${name.trim()}"`);
+      return true;
     }
 
     function saveTransaction(e) {
@@ -4330,7 +4372,7 @@
 
       if (!amount || amount <= 0 || !date) return;
       if (!categoryId) {
-        document.getElementById("txManualCat").style.display = "block";
+        if (!txAuto.showAll) toggleAllCats();
         return showToast("Pick a category once, next time it fills itself", 3500);
       }
 
