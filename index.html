@@ -885,8 +885,17 @@
     .auto-cat .got { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .auto-cat .got strong { font-size: 1rem; }
     .auto-cat .got small { display: block; color: var(--muted); font-size: 0.78rem; }
-    .all-cats { max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; margin-top: 8px; border-top: 1px solid var(--border); }
-    .all-cats .sec { font-size: .8rem; font-weight: 700; color: var(--muted); margin-top: 14px; }
+    .all-cats { margin-top: 8px; }
+    .all-cats .sec-row { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 8px 2px; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer; }
+    .all-cats .sec-row.open { color: var(--primary); }
+    .all-cats .sec-row > span:first-child { flex: 1; min-width: 0; }
+    .all-cats .sec-row small { font-size: .78rem; color: var(--muted); font-weight: 600; flex: none; }
+    .all-cats .sec-row .chev { width: 8px; height: 8px; margin-right: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); flex: none; }
+    .all-cats .sec-row.open .chev { transform: rotate(-135deg); }
+    .all-cats .sec-row + .auto-chips, .all-cats .sub-cols { margin: 0 0 12px; }
+    .all-cats .sec { font-size: .8rem; font-weight: 700; color: var(--muted); }
+    .sub-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .sub-cols .auto-chips button { border-radius: 12px; text-align: left; }
     .auto-chips button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
     .auto-chips button.new { border-style: dashed; color: var(--primary); background: transparent; }
     .auto-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -897,8 +906,7 @@
     .dash-side, .dash-main { display: contents; }
     #view-dashboard > * > * { min-width: 0; }
     .dash-main > * { order: 1; }
-    #weekCard, #wishCard { order: 2; }
-    #weekCard { margin-top: 6px; }
+    #wishCard { order: 2; }
     .cat-row .cat-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cat-top > div:first-child { min-width: 0; flex: 1; }
     .cat-nums { flex-shrink: 0; }
@@ -1055,8 +1063,21 @@
     #wDone .fl { display: none; gap: calc(3 * var(--u)); margin-bottom: calc(3 * var(--u)); }
     #wDone .fl button { min-width: calc(34 * var(--u)); height: calc(14 * var(--u)); background: #134e4a; font-size: calc(4.8 * var(--u)); }
 
-    .ov-note { font-size: .86rem; font-weight: 600; line-height: 1.4; color: #e2f5f2; margin: 12px 0 2px; cursor: pointer; }
-    .ov-note:empty { display: none; }
+    .pl-row { margin-top: 12px; }
+    .pl-row > div:first-child { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; }
+    .pl-row b { font-weight: 700; }
+    .pl-bar { height: 8px; border-radius: 5px; background: var(--border); overflow: hidden; margin: 5px 0 3px; }
+    .pl-bar i { display: block; height: 100%; background: #f59e0b; border-radius: 5px; }
+    .pl-bar i.full { background: #14b8a6; }
+    .pl-row small { font-size: .78rem; font-weight: 600; color: var(--muted); }
+    #weekCard .pl-row small.no, .pl-row small.no { color: var(--danger); }
+    .pl-emi { font-size: .84rem; color: var(--muted); font-weight: 600; margin: 12px 0 4px; }
+    .dl { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 6px; }
+    .dl-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; font-size: .88rem; }
+    .dl-row > span { min-width: 0; }
+    .dl-row .mini-btn { flex: none; }
+    .tx-think { font-size: .86rem; font-weight: 600; color: var(--danger); margin: 0 0 12px; }
+    .tx-think:empty { display: none; }
     .mm-note { font-size: .92rem; font-weight: 600; margin: 4px 0 10px; }
     .mm-note.bad { color: var(--danger); }
     .mm-note.good { color: var(--primary); }
@@ -1091,6 +1112,7 @@
     .wp-face .wp-display.over { color: #f87171; }
     #wDone .al { display: none; font-size: calc(4.8 * var(--u)); font-weight: 800; max-width: calc(78 * var(--u)); margin: 0 0 calc(4 * var(--u)); color: #fbbf24; line-height: 1.25; }
     #wDone .al.over { color: #f87171; }
+    #wDone .al.soft { color: #5eead4; }
     #watchWish .in { width: calc(100 * var(--u)); min-height: 100vh; margin: 0 auto; padding: calc(8 * var(--u)) calc(12 * var(--u)); display: flex; flex-direction: column; justify-content: center; text-align: center; }
     #watchWish .q { font-size: calc(4.4 * var(--u)); color: #cbd5e1; font-weight: 700; }
     #watchWish .t { font-size: calc(6 * var(--u)); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
@@ -1201,10 +1223,9 @@
         <div class="bar"><i id="ovBar" style="width:0"></i></div>
         <div class="three">
           <div><span>Spent today</span><b id="ovToday">₹0</b></div>
-          <div><span>Core left</span><b id="ovLeft">₹0</b></div>
-          <div><span>Month total</span><b id="ovMonth">₹0</b></div>
+          <div><span>Core budget left</span><b id="ovLeft">₹0</b></div>
+          <div><span>Spent this month</span><b id="ovMonth">₹0</b></div>
         </div>
-        <div id="ovNote" class="ov-note" onclick="document.getElementById('weekCard').scrollIntoView({ block: 'center', behavior: 'smooth' })"></div>
         <div class="row">
           <button onclick="openIncomeModal()">+ Income</button>
           <button id="ovMoreBtn" onclick="toggleOverviewDetails()">Details ▾</button>
@@ -1566,13 +1587,14 @@
         </div>
         <div class="form-group">
           <label>Payment Mode</label>
-          <select id="txMode" onchange="txAuto.modeTouched = true">
+          <select id="txMode" onchange="txAuto.modeTouched = true; paintTxThink()">
             <option value="UPI">UPI</option>
             <option value="Cash">Cash</option>
             <option value="Card">Card</option>
             <option value="Auto-Debit">Auto-Debit / Bank</option>
           </select>
         </div>
+        <div class="tx-think" id="txThink" aria-live="polite"></div>
         <div class="btn-row" style="justify-content: flex-end;">
           <button type="button" class="btn del-btn" id="txDeleteBtn" style="display:none;" onclick="deleteFromForm()">Delete</button>
           <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
@@ -1794,6 +1816,7 @@
             <input type="date" id="incDateInput" required />
           </div>
         </div>
+        <div class="auto-chips" id="incSourceChips" style="margin:0 0 12px;"></div>
         <div class="grid-2">
           <div class="form-group">
             <label>Source</label>
@@ -1824,6 +1847,7 @@
           <span id="incListTotal">₹0</span>
         </div>
         <div id="incomeList"></div>
+        <div id="incomePlan" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);"></div>
       </div>
     </div>
   </div>
@@ -1917,6 +1941,28 @@
       { id: "non_essential", name: "Non-Essential & Lifestyle", icon: "☕", color: "#db2777", isCore: false, isFixed: false }
     ];
 
+    // Shorter section names (Dec 2026). Each section is changed once, only if it still has its first name,
+    // so a name typed by hand is never touched and a later change stays.
+    const SHORT_NAMES = {
+      core: ["Core Essentials & Fitness", "Core: Food & Fitness"],
+      emi: ["Fixed EMIs & Debt Repayment", "EMIs & Loans"],
+      investments: ["Professional & Govt Investments", "Work, Study & Investments"],
+      housing: ["Fixed Housing & Utilities", "Rent & Bills"],
+      household: ["Household & One-Time Purchases", "Home & One-Time"],
+      non_essential: ["Non-Essential & Lifestyle", "Lifestyle"]
+    };
+    // Runs only when this device and the cloud are equal, so an older copy can never undo a newer name
+    function applyShortNames() {
+      let n = 0;
+      state.sections.forEach(s => {
+        const p = SHORT_NAMES[s.id];
+        if (!p || s.shortName) return;
+        if (s.name.trim() === p[0]) { s.name = p[1]; n++; }
+        s.shortName = 1;
+      });
+      if (n) { persistState(true); renderAll(); }
+    }
+
     // Starter categories for a brand-new, unlinked device only. Linked devices take everything
     // (names, budgets, entries) from the private cloud copy, so no personal data belongs in this file.
     const DEFAULT_CATEGORIES = [
@@ -1958,6 +2004,7 @@
         archivedMeta: { sections: {}, categories: {} },
         income: [],
         wishlist: [],
+        cardDues: [],
         monthBudgets: {},
         watchTiles: defaultWatchTiles()
       };
@@ -1998,6 +2045,7 @@
       // v2 fields (added safely; old data keeps working)
       if (!Array.isArray(s.income)) s.income = [];
       if (!Array.isArray(s.wishlist)) s.wishlist = [];
+      if (!Array.isArray(s.cardDues)) s.cardDues = [];
       if (!s.monthBudgets || typeof s.monthBudgets !== "object") s.monthBudgets = {};
       if (!Array.isArray(s.watchTiles)) s.watchTiles = defaultWatchTiles();
       s.reminders.forEach(r => {
@@ -2021,7 +2069,7 @@
     // Every saved change stamps the changed items with a time (_u) and remembers deletions,
     // so two devices that both added entries offline keep BOTH sets of entries.
     // =========================================================================
-    const SYNC_COLLS = ["sections", "categories", "transactions", "income", "reminders", "watchTiles", "wishlist"];
+    const SYNC_COLLS = ["sections", "categories", "transactions", "income", "reminders", "watchTiles", "wishlist", "cardDues"];
     const NEVER_SYNCED_KEY = "expense_never_synced";
     const PENDING_KEY = "expense_pending_push";
     let lastSnap = null;
@@ -2353,7 +2401,10 @@
         if (pendingPush) {
           clearTimeout(syncTimeout);
           syncTimeout = setTimeout(pushMerged, 1500);
-        } else if (late && late.ref === ref) onCloudMain(late.raw);
+        } else {
+          applyShortNames();
+          if (late && late.ref === ref) onCloudMain(late.raw);
+        }
       }
       return ok;
     }
@@ -2364,7 +2415,7 @@
       if (pushRunning) { waitingSnap = { raw, ref: docRef }; return; }
       stampChanges(Date.now());
       if (!raw || pendingPush || localStorage.getItem(NEVER_SYNCED_KEY) === "1" || cloudIsAhead(raw) || localIsAhead()) pushMerged();
-      else setSyncStatus("synced", "Cloud Synced");
+      else { setSyncStatus("synced", "Cloud Synced"); applyShortNames(); }
     }
 
     // Retry automatically when the internet comes back, and every 30 s while something is waiting
@@ -2715,6 +2766,8 @@
       headEl.style.color = todayLeft < 0 ? "#f87171" : "#fbbf24";
       const leftEl = document.getElementById("wCoreLeft");
       leftEl.textContent = `Spent ${formatINR(todayTotal)} · ` + (coreRem < 0 ? `Over ${formatINR(-coreRem)}` : `Core ${formatINR(coreRem)}`) + (dueList.length ? ` 🔔${dueList.length}` : "");
+      const run = budgetStreak().run;
+      if (run > 1) headEl.textContent += ` 🔥${run}`;
       leftEl.style.color = coreRem < 0 ? "#f87171" : "#5eead4";
       if (watchSyncErr) { leftEl.textContent = "⚠ " + watchSyncErr; leftEl.style.color = "#f87171"; }
 
@@ -2880,7 +2933,7 @@
       persistState(true);
       renderAll();
 
-      showWatchDone("✓ Saved", tx.amount, note + (date !== getLocalDateStr() ? " · Yesterday" : "") + " · " + tx.mode, budgetAlert(categoryId, date), () => {
+      showWatchDone("✓ Saved", tx.amount, note + (date !== getLocalDateStr() ? " · Yesterday" : "") + " · " + tx.mode, watchNote(categoryId, date), () => {
         if (wishId) setWishStatus(wishId, "waiting");
         state.transactions = state.transactions.filter(t => t.id !== tx.id);
         if (remBefore) {
@@ -2904,7 +2957,7 @@
       watchFeelTx = feelTx;
       document.getElementById("wDoneFeel").style.display = feelTx ? "flex" : "none";
       watchUndoFn = undoFn;
-      buzz(alert ? [300, 100, 300] : [90, 60, 90]); // two short pulses = saved, two long = budget warning
+      buzz(alert && !alert.soft ? [300, 100, 300] : [90, 60, 90]); // two short pulses = saved, two long = budget warning
       document.getElementById("wDoneOk").textContent = title;
       document.getElementById("wDoneAmt").textContent = formatINR(amount);
       document.getElementById("wDoneName").textContent = line;
@@ -2912,6 +2965,7 @@
       al.textContent = alert ? alert.text : "";
       al.style.display = alert ? "block" : "none";
       al.classList.toggle("over", !!(alert && alert.over));
+      al.classList.toggle("soft", !!(alert && alert.soft));
       document.getElementById("wDone").classList.add("open");
       clearTimeout(watchDoneTimer);
       watchDoneTimer = setTimeout(hideWatchDone, alert || feelTx ? 6000 : 3500);
@@ -3089,6 +3143,25 @@
         : { over: false, text: `⚠ ${b.name}: only ${formatINR(b.left)} left` };
     }
 
+    // One line on the watch after each entry: a category warning first, then today's limit, then the month's income
+    function watchNote(catId, date) {
+      const al = budgetAlert(catId, date);
+      if (al) return al;
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat || date !== getLocalDateStr()) return null;
+      if (getCoreSectionIds().includes(cat.sectionId)) {
+        if (!budgetStreak().on) return null;
+        const left = todayAllowance(), run = budgetStreak().run;
+        return left < 0 ? { over: true, text: `Over today's limit by ${formatINR(-left)}` }
+          : { soft: true, text: `${formatINR(left)} left today${run > 1 ? ` · 🔥${run} days` : ""}` };
+      }
+      if (!asksFeel(cat.sectionId)) return null;
+      const p = planFor(date.slice(0, 7));
+      if (p.income && p.gap >= 1) return { over: true, text: `Income is ${formatINR(p.gap)} short this month` };
+      const b = catLeft(catId, date.slice(0, 7));
+      return b ? { soft: true, text: `${formatINR(b.left)} left for ${b.name}` } : null;
+    }
+
     function toastLogged(msg, catId, date) {
       const al = budgetAlert(catId, date);
       if (al) showToast(`${msg} · ${al.text}`, 5000);
@@ -3130,6 +3203,67 @@
       return m;
     }
 
+    // Income pays in this order: bills first, then food (Core), then everything else.
+    // This month counts the full bill and Core budget even before they are paid; past months count what was spent.
+    function planFor(ym) {
+      const now = ym >= getLocalYearMonth(new Date());
+      const perMonth = { monthly: 1, quarterly: 1 / 3, half_yearly: 1 / 6, yearly: 1 / 12 };
+      const emi = emiSections(), spentBy = {};
+      const txs = getMonthTransactions(ym);
+      txs.forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
+      const spentIn = ids => txs.filter(t => ids.includes(t.sectionId)).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+      const need = ids => {
+        const spent = spentIn(ids);
+        if (!now) return spent;
+        let extra = 0;   // planned but not paid yet
+        state.categories.filter(c => ids.includes(c.sectionId)).forEach(c => {
+          const rems = state.reminders.filter(x => x.categoryId === c.id);
+          const plan = rems.length ? rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0) : getCatBudget(c, ym);
+          extra += Math.max(0, plan - (spentBy[c.id] || 0));
+        });
+        return spent + extra;
+      };
+      const coreIds = state.sections.filter(s => s.isCore).map(s => s.id);
+      const billIds = state.sections.filter(s => !s.isCore && (emi.includes(s.id) || (s.isFixed && s.id !== "household"))).map(s => s.id);
+      const income = getMonthIncome(ym).reduce((a, x) => a + (Number(x.amount) || 0), 0);
+      const coreSpent = spentIn(coreIds);
+      const coreBudget = now ? state.categories.filter(c => coreIds.includes(c.sectionId)).reduce((a, c) => a + getCatBudget(c, ym), 0) : 0;
+      const p = { ym, now, income, emi: need(emi), bills: need(billIds), core: Math.max(coreSpent, coreBudget) };
+      p.other = txs.reduce((a, t) => a + (Number(t.amount) || 0), 0) - spentIn(billIds) - coreSpent;
+      p.emotion = emotionSpend(ym).total;
+      p.total = p.bills + p.core + p.other;
+      p.gap = p.total - income;
+      return p;
+    }
+
+    // The same picture on Overview and in the income form
+    function planHtml(p) {
+      if (!p.total && !p.income) return `<div class="mm-note">No entries in this month yet.</div>`;
+      let left = p.income;
+      const rows = [["Bills & EMIs", p.bills], ["Core: food & fitness", p.core], ["Everything else", p.other]].filter(r => r[1] > 0).map(([name, need]) => {
+        const got = Math.max(0, Math.min(left, need));
+        left -= got;
+        const full = need - got < 1;
+        return `<div class="pl-row"><div><span>${name}</span><b>${formatINR(need)}</b></div>
+          <div class="pl-bar"><i class="${full ? "full" : ""}" style="width:${(got / need * 100).toFixed(1)}%"></i></div>
+          <small class="${full ? "ok" : "no"}">${full ? "✓ Covered by income" : `${formatINR(need - got)} not covered`}${name === "Everything else" && p.emotion ? ` · ${formatINR(p.emotion)} was emotion` : ""}</small></div>`;
+      }).join("");
+      const must = p.bills + p.core - p.income;
+      let cls = "good", say;
+      if (!p.income) { cls = ""; say = p.now ? "Add your income to see what it covers." : "No income was added for this month."; }
+      else if (!p.now) { cls = p.gap >= 1 ? "bad" : "good"; say = p.gap >= 1 ? `Spent ${formatINR(p.gap)} more than the income.` : `${formatINR(-p.gap)} was left.`; }
+      else if (must >= 1) { cls = "bad"; say = `Earn ${formatINR(must)} more to cover bills and food.${p.other >= 1 ? " Pause other spending" : " Keep other spending at zero"}, and don't fill the gap with the credit card.`; }
+      else if (p.gap >= 1) { cls = "bad"; say = `Other spending is ${formatINR(p.gap)} more than your income allows. Pause it, and don't use the credit card for it.`; }
+      else {
+        const c = cardDue(), free = Math.floor(-p.gap);
+        say = !free ? "Income covers everything, with nothing left over."
+          : c.due > 0 ? `${formatINR(free)} is free. Pay ${formatINR(Math.min(free, c.due))} of it towards the credit card${free > c.due ? ` and save ${formatINR(free - c.due)}` : ""}.`
+          : c.known ? `${formatINR(free)} is free. Save it.` : `${formatINR(free)} is free. Clear credit card dues first, then save.`;
+      }
+      const burden = p.income && p.emi ? `<div class="pl-emi">EMIs: ${formatINR(p.emi)}, ${Math.round(p.emi / p.income * 100)}% of ${p.now ? "income so far" : "income"}</div>` : "";
+      return `<div class="mm-note ${cls}">${say}</div>${rows}${burden}`;
+    }
+
     // Exactly one sentence, the most important one first
     function moneyNote(m, week) {
       if (!m.spent) return { text: "No entries in this month yet." };
@@ -3147,12 +3281,77 @@
       return { good: true, text: "No category is over its budget." };
     }
 
+    // Days in a row within budget. A day counts when Core spending stayed within that morning's daily limit and
+    // nothing was marked as emotion. Days without any entry are skipped: they neither count nor break the run.
+    function budgetStreak() {
+      const coreIds = getCoreSectionIds(), byDay = {}, today = getLocalDateStr();
+      state.transactions.forEach(t => {
+        if (!t.date || t.date > today) return;
+        const d = byDay[t.date] || (byDay[t.date] = { core: 0, emotion: false });
+        if (coreIds.includes(t.sectionId)) d.core += Number(t.amount) || 0;
+        if (t.feel === "want") d.emotion = true;
+      });
+      let run = 0, best = 0, ym = "", budget = 0, before = 0, lastDay = 0;
+      Object.keys(byDay).sort().forEach(date => {
+        if (date.slice(0, 7) !== ym) {
+          ym = date.slice(0, 7); before = 0;
+          budget = state.categories.filter(c => coreIds.includes(c.sectionId)).reduce((a, c) => a + getCatBudget(c, ym), 0);
+          lastDay = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+        }
+        const d = byDay[date];
+        if (budget > 0) {
+          const limit = Math.max(0, Math.round((budget - before) / (lastDay - Number(date.slice(8, 10)) + 1)));
+          if (d.core <= limit && !d.emotion) best = Math.max(best, ++run); else run = 0;
+        }
+        before += d.core;
+      });
+      return { run, best, on: budget > 0 };
+    }
+
+    // Credit card due: typed from the bank app now and then, so it can be seen going down
+    function cardDue() {
+      const list = state.cardDues.slice().sort((a, b) => a.at - b.at), last = list[list.length - 1], prev = list[list.length - 2];
+      return { known: !!last, due: last ? Number(last.due) || 0 : 0, change: last && prev ? (Number(last.due) || 0) - (Number(prev.due) || 0) : 0 };
+    }
+    function updateCardDue() {
+      const now = cardDue();
+      const v = prompt("Total credit card due today (₹). See it in your bank or card app.", now.known ? now.due : "");
+      if (v === null) return;
+      const due = Number(String(v).replace(/[₹,\s]/g, ""));
+      if (String(v).trim() === "" || !isFinite(due) || due < 0) return showToast("Type the amount in numbers");
+      const at = Date.now();
+      state.cardDues.push({ id: "due_" + at, at, due: Math.round(due) });
+      state.cardDues = state.cardDues.sort((a, b) => a.at - b.at).slice(-36);
+      persistState(true);
+      renderAll();
+      const c = cardDue();
+      showToast(c.due === 0 ? "No card dues. Well done!" : c.change < 0 ? `Card due is down by ${formatINR(-c.change)}` : "Card due saved");
+    }
+
+    // Spending so far compared with the same day of last month
+    function vsLastMonth() {
+      const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const upTo = getLocalYearMonth(prev) + "-" + String(now.getDate()).padStart(2, "0");
+      const add = l => l.reduce((a, t) => a + (Number(t.amount) || 0), 0);
+      const before = add(getMonthTransactions(getLocalYearMonth(prev)).filter(t => t.date <= upTo));
+      return before ? add(getMonthTransactions(getLocalYearMonth(now)).filter(t => t.date <= getLocalDateStr(now))) - before : null;
+    }
+
+    function disciplineHtml() {
+      if (currentMonth !== getLocalYearMonth(new Date())) return "";
+      const c = cardDue(), k = budgetStreak(), v = vsLastMonth();
+      const line = (icon, text, cls = "", extra = "") => `<div class="dl-row"><span class="${cls}">${icon} ${text}</span>${extra}</div>`;
+      const btn = `<button type="button" class="mini-btn" onclick="updateCardDue()">${c.known ? "Update" : "+ Add"}</button>`;
+      return `<div class="dl">
+        ${line("💳", !c.known ? "Credit card due" : c.due === 0 ? "No credit card dues" : `Credit card due <b>${formatINR(c.due)}</b>${c.change ? `<br><small class="${c.change < 0 ? "text-success" : "text-danger"}">${formatINR(Math.abs(c.change))} ${c.change < 0 ? "less" : "more"} than last time</small>` : ""}`, "", btn)}
+        ${!k.on ? "" : line("🔥", k.run ? `<b>${k.run} day${k.run > 1 ? "s" : ""}</b> in a row within budget${k.best > k.run ? `, best ${k.best}` : ""}` : `Stay within today's limit to start a run${k.best ? `, best ${k.best}` : ""}`)}
+        ${v === null || Math.abs(v) < 1 ? "" : line(v < 0 ? "📉" : "📈", `${formatINR(Math.abs(v))} ${v < 0 ? "less" : "more"} than by this day last month`)}
+      </div>`;
+    }
+
     let moneyMore = false;
     function renderWeekCard() {
       const m = monthMoney(currentMonth), w = weekSummary(), note = moneyNote(m, w);
-      const ov = document.getElementById("ovNote");
-      ov.textContent = m.spent && !note.good ? "💡 " + note.text : "";
-      const base = Math.max(m.income, m.spent, 1);
       const parts = [["EMIs", m.emi, "emi"], ["Rent, bills, other fixed", m.bills, "bil"], ["Daily spending", m.other, "oth"], ["Emotion", m.emotion, "emo"]].filter(p => p[1] > 0);
       if (m.income && m.left > 0) parts.push(["Left", m.left, "left"]);
       const share = v => m.income ? ` <small>${Math.round(v / m.income * 100)}%</small>` : "";
@@ -3160,12 +3359,13 @@
       const past = [1, 2, 3].map(i => monthMoney(getLocalYearMonth(new Date(y, mo - 1 - i, 1)))).filter(x => x.spent || x.income);
       const wCls = !w.prev ? "" : (w.total > w.prev ? "text-danger" : "text-success");
       document.getElementById("weekCard").innerHTML = `
-        <div class="wk-top"><strong>📅 ${formatMonthTitle(currentMonth)}</strong><span class="big">${m.income ? (m.left >= 0 ? `${formatINR(m.left)} left` : `${formatINR(-m.left)} short`) : `${formatINR(m.spent)} spent`}</span></div>
-        ${note.good || !m.spent ? `<div class="mm-note ${note.good ? "good" : ""}">${escapeHtml(note.text)}</div>` : ""}
-        ${parts.length ? `<div class="mm-bar" aria-hidden="true">${parts.map(p => `<i class="${p[2]}" style="width:${(p[1] / base * 100).toFixed(1)}%"></i>`).join("")}</div>` : ""}
-        ${parts.map(p => `<div class="wk-line"><span><i class="mm-dot ${p[2]}"></i>${p[0]}</span><strong>${formatINR(p[1])}${share(p[1])}</strong></div>`).join("")}
-        <div class="wk-line mm-week"><span>Last 7 days<br><small class="${wCls}">${weekCompareText(w)}</small></span><strong>${formatINR(w.total)}</strong></div>
+        <div class="wk-top"><strong>📅 ${formatMonthTitle(currentMonth)}</strong><span class="big">${formatINR(m.income)} <small>income</small></span></div>
+        ${planHtml(planFor(currentMonth))}
+        ${disciplineHtml()}
         <details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>More</summary>
+          ${m.spent && !/this month's income|Add your income/.test(note.text) ? `<div class="budget-hint">${escapeHtml(note.text)}</div>` : ""}
+          ${parts.map(p => `<div class="wk-line"><span><i class="mm-dot ${p[2]}"></i>${p[0]}</span><strong>${formatINR(p[1])}${share(p[1])}</strong></div>`).join("")}
+          <div class="wk-line mm-week"><span>Last 7 days<br><small class="${wCls}">${weekCompareText(w)}</small></span><strong>${formatINR(w.total)}</strong></div>
           ${w.top.length ? `<div class="budget-hint">Most spent in the last 7 days, without fixed bills</div>` : ""}
           ${w.top.map(([id, a]) => `<div class="wk-line"><span>${escapeHtml(getCategoryDisplay(id).name)}</span><strong>${formatINR(a)}</strong></div>`).join("")}
           ${past.length ? `<div class="budget-hint" style="margin-top:8px;">Months before</div>` : ""}
@@ -4122,7 +4322,13 @@
         wordToCat = {};
         Object.entries(ITEM_WORDS).forEach(([id, str]) => str.split(" ").forEach(w => { if (w) (wordToCat[w] = wordToCat[w] || []).push(id); }));
       }
-      const words = itemWords(text);
+      // "The Hindu subscription": the word "subscription" fits every subscription, so the name decides
+      const all = itemWords(text), named = all.filter(w => !sameWord(w, "subscription"));
+      if (named.length && named.length < all.length) {
+        const byName = rankCategories(named.join(" "), useHistory);
+        if (byName.length || missingSubKind(named.join(" "))) return byName;
+      }
+      const words = all;
       if (!words.length) return [];
       const cats = new Map(state.categories.filter(c => state.sections.some(s => s.id === c.sectionId)).map(c => [c.id, c]));
       const score = {};
@@ -4197,7 +4403,26 @@
       txFeel = txFeel === v ? "" : v;
       paintTxFeel();
     }
+    // At most one sentence before a card payment or an optional expense. It never blocks saving.
+    function paintTxThink() {
+      const el = document.getElementById("txThink"), catId = document.getElementById("txCategory").value;
+      const ym = getLocalYearMonth(new Date()), optional = !!catId && asksFeel(document.getElementById("txSection").value);
+      const card = document.getElementById("txMode").value === "Card";
+      el.textContent = "";
+      if (document.getElementById("txId").value || (!card && !optional)) return;
+      const p = planFor(ym), cat = state.categories.find(c => c.id === catId);
+      if (p.income && p.gap >= 1) {
+        el.textContent = `Income is ${formatINR(p.gap)} short this month. ${card ? "Paying by card adds to your debt." : "Can this wait?"}`;
+        return;
+      }
+      const b = optional ? getCatBudget(cat, ym) : 0;
+      if (b > 0) {
+        const left = b - getMonthTransactions(ym).filter(t => t.categoryId === catId).reduce((a, t) => a + (Number(t.amount) || 0), 0);
+        el.textContent = left > 0 ? `${formatINR(left)} left in the ${cat.name} budget.` : `${cat.name} budget is finished for this month.`;
+      }
+    }
     function paintTxFeel() {
+      paintTxThink();
       const show = !!document.getElementById("txCategory").value && asksFeel(document.getElementById("txSection").value);
       document.getElementById("txFeelBox").style.display = show ? "" : "none";
       document.querySelectorAll("#txFeelBox [data-feel]").forEach(b => b.classList.toggle("on", b.dataset.feel === txFeel));
@@ -4207,10 +4432,10 @@
       return { count: list.length, total: list.reduce((a, t) => a + (Number(t.amount) || 0), 0) };
     }
 
-    let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false };
+    let txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false, openSec: "" };
 
     function resetTxAuto() {
-      txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false };
+      txAuto = { manual: false, amountTyped: false, modeTouched: false, options: [], showAll: false, openSec: "" };
       txFeel = "";
       clearTxCategory();
       renderAutoCat();
@@ -4260,24 +4485,51 @@
       if (c) setTxCategory(c.sectionId, c.id, true);
     }
 
-    // "All" / "Change": every category opens right here, one tap picks it
+    // "All" / "Change": the section names open right here. Tap one to see its categories, tap a category to pick it.
     function toggleAllCats() {
       txAuto.showAll = !txAuto.showAll;
+      // "Change" starts inside the section of the chosen category; "All" starts with the section names
+      const now = state.categories.find(c => c.id === document.getElementById("txCategory").value);
+      txAuto.openSec = !now ? "" : isSubCategory(now) ? SUBS_ROW : now.sectionId;
       if (txAuto.showAll && document.activeElement) document.activeElement.blur();   // puts the keyboard away
       renderAutoCat();
       if (txAuto.showAll) document.getElementById("txAutoBox").scrollIntoView({ block: "start", behavior: "smooth" });
     }
-    function allCatsHtml(chosen) {
-      return `<div class="all-cats">${state.sections.map(s => `
-        <div class="sec">${s.icon || ""} ${escapeHtml(s.name)}</div>
-        <div class="auto-chips">${state.categories.filter(c => c.sectionId === s.id).map(c =>
-          `<button type="button" class="${c.id === chosen ? "on" : ""}" onclick="pickAutoCat('${c.id}')">${escapeHtml(c.name)}</button>`).join("")}
-          <button type="button" class="new" onclick="newCatIn('${s.id}')">+ New</button></div>`).join("")}</div>`;
+    function openCatSection(id) {
+      txAuto.openSec = txAuto.openSec === id ? "" : id;
+      renderAutoCat();
+      document.getElementById("txAutoBox").scrollIntoView({ block: "nearest" });
     }
-    function newCatIn(secId) {
+
+    // All subscriptions sit together in this list. In the totals each one stays in its own section.
+    const SUBS_ROW = "subs-row";
+    function isSubCategory(c) { return !!SUB_KINDS[c.id] || /subscription|\b(ypt|alarmy|hevy)\b/i.test(c.name); }
+    function subLabel(c) {
+      if (c.id === "subscriptions_general" && c.name === SUB_KINDS[c.id].name) return "News, AI & others";
+      return c.name.replace(/\s*\bsubscriptions?\b/i, "").trim() || c.name;
+    }
+    function allCatsHtml(chosen) {
+      const chip = (c, label) => `<button type="button" class="${c.id === chosen ? "on" : ""}" onclick="pickAutoCat('${c.id}')">${escapeHtml(label || c.name)}</button>`;
+      const row = (id, icon, name, body) => {
+        const open = txAuto.openSec === id;
+        if (txAuto.openSec && !open) return "";
+        return `<div><button type="button" class="sec-row ${open ? "open" : ""}" aria-expanded="${open}" onclick="openCatSection('${id}')"><span>${icon || ""} ${escapeHtml(name)}</span>${open ? `<small>All sections</small>` : ""}<span class="chev"></span></button>${open ? body() : ""}</div>`;
+      };
+      const live = state.categories.filter(c => state.sections.some(s => s.id === c.sectionId));
+      const subs = live.filter(isSubCategory);
+      const column = (title, kind, fun) => {
+        const sec = SUB_KINDS[kind].section();
+        return `<div><div class="sec">${title}</div><div class="auto-chips">${subs.filter(c => asksFeel(c.sectionId) === fun).map(c => chip(c, subLabel(c))).join("")}
+          ${sec ? (subCategoryFor(kind) ? `<button type="button" class="new" onclick="newCatIn('${sec.id}', true)">+ New</button>` : `<button type="button" class="new" onclick="addSubCategory('${kind}')">+ ${fun ? "Entertainment" : "News, AI & others"}</button>`) : ""}</div></div>`;
+      };
+      const subsRow = row(SUBS_ROW, "🔁", "Subscriptions", () => `<div class="sub-cols">${column("Essential", "subscriptions_general", false)}${column("Non-essential", "subscriptions_fun", true)}</div>`);
+      const rows = state.sections.map(s => row(s.id, s.icon, s.name, () => `<div class="auto-chips">${live.filter(c => c.sectionId === s.id && !isSubCategory(c)).map(c => chip(c)).join("")}${subs.some(c => c.sectionId === s.id) ? `<button type="button" onclick="openCatSection('${SUBS_ROW}')">🔁 Subscriptions ›</button>` : ""}<button type="button" class="new" onclick="newCatIn('${s.id}')">+ New</button></div>`));
+      return `<div class="all-cats">${rows.join("")}${subsRow}</div>`;
+    }
+    function newCatIn(secId, isSub) {
       const before = document.getElementById("txSection").value, cat = document.getElementById("txCategory").value;
       populateSectionDropdown(secId);
-      if (quickAddCategoryFromTxModal()) return;
+      if (quickAddCategoryFromTxModal(isSub)) return;
       populateSectionDropdown(before);   // cancelled: nothing changes
       if (cat) populateCategoryDropdown(cat); else clearTxCategory();
     }
@@ -4317,13 +4569,11 @@
         const cat = getCategoryDisplay(catId), sec = getSectionDisplay(document.getElementById("txSection").value);
         const item = currentItem();
         const better = betterCategory(item, catId);
-        const others = txAuto.manual || better || txAuto.showAll ? [] : txAuto.options.filter(o => o.cat.id !== catId).slice(0, 2);
         box.innerHTML = `
           <div class="got"><div><strong>✓ ${escapeHtml(cat.name)}</strong><small>${sec.icon || ""} ${escapeHtml(sec.name)}</small></div>
             <button type="button" class="mini-btn" onclick="toggleAllCats()">${txAuto.showAll ? "Close" : "Change"}</button></div>
           ${txAuto.showAll ? allCatsHtml(catId) : ""}
           ${offer}
-          ${others.length ? `<div class="auto-chips">${others.map(o => chip(o.cat)).join("")}</div>` : ""}
           ${better ? `<div class="nudge"><span><b>${escapeHtml(item)}</b> usually goes in <b>${escapeHtml(better.name)}</b>.</span>
             <span class="nb"><button type="button" class="mini-btn primary" onclick="pickAutoCat('${better.id}')">Move there</button><button type="button" class="mini-btn" onclick="keepCategory()">Keep</button></span></div>` : ""}`;
         return;
@@ -4336,15 +4586,16 @@
         ${txAuto.showAll ? allCatsHtml("") : list.length ? `<div class="auto-chips">${list.map(chip).join("")}</div>` : ""}`;
     }
 
-    function quickAddCategoryFromTxModal() {
+    function quickAddCategoryFromTxModal(isSub) {
       const secId = document.getElementById("txSection").value;
       if (!state.sections.some(s => s.id === secId)) {
         showToast("Select an active section first");
         return false;
       }
       const secName = getSectionDisplay(secId).name;
-      const name = prompt(`New category name inside "${secName}":`);
+      let name = prompt(isSub ? `Name of the new subscription (saved in "${secName}"):` : `New category name inside "${secName}":`);
       if (!name || !name.trim()) return false;
+      if (isSub && !/subscription/i.test(name)) name = name.trim() + " Subscription";
       const id = "cat_" + Date.now();
       txAuto.showAll = false;
       state.categories.push({ id, sectionId: secId, name: name.trim(), sub: "", budget: 0 });
@@ -5043,7 +5294,29 @@
       document.getElementById("incomeModal").classList.remove("open");
     }
 
+    // Sources used before: one tap fills the source and how it was received last time
+    function renderIncomeSources() {
+      const last = new Map();
+      (state.income || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+        .forEach(x => { const k = (x.source || "").trim().toLowerCase(); if (k && !last.has(k)) last.set(k, x); });
+      const box = document.getElementById("incSourceChips");
+      box.innerHTML = "";
+      box.style.display = last.size ? "" : "none";
+      [...last.values()].slice(0, 4).forEach(x => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = x.source.trim();
+        b.onclick = () => {
+          document.getElementById("incSourceInput").value = x.source.trim();
+          document.getElementById("incModeInput").value = x.mode || "UPI";
+        };
+        box.appendChild(b);
+      });
+    }
+
     function renderIncomeList() {
+      renderIncomeSources();
+      document.getElementById("incomePlan").innerHTML = planHtml(planFor(currentMonth));
       const list = getMonthIncome().slice().sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
       const total = list.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       document.getElementById("incListTitle").textContent = `${formatMonthTitle(currentMonth)} income`;
