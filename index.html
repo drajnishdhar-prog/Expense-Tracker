@@ -1001,6 +1001,8 @@
     .dl-top { min-width: 0; }
     .dl-top b { display: block; font-size: 1.2rem; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
     #dailyFilterCount { font-size: 1rem; font-weight: 700; color: var(--primary); }
+    #dailyFilterCount.bad { color: var(--danger); }
+    #dailyFilterCount.good { color: var(--success); }
     .day-head small, .day-row small { display: block; color: var(--muted); font-size: .78rem; font-weight: 500; }
     .day-head .amt { font-weight: 800; white-space: nowrap; }
     .day-row { padding: 9px 14px; min-height: 54px; border-top: 1px solid var(--border); }
@@ -1147,11 +1149,12 @@
     .cc-tip { font-size: .84rem; color: var(--muted); margin: 6px 0 14px; }
     #weekCard .pr-all { border-top: 0; margin-top: 0; padding-top: 0; }
     #weekCard .pr-all > summary { border-top: 0; margin: 0; }
-    #ovBillsRow { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    #ovBillsRow, #ovLaterRow { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .bl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
     .bl-row:last-child { border-bottom: 0; }
     .bl-row > div:first-child { flex: 1; min-width: 0; font-weight: 600; }
     .bl-row small { display: block; font-weight: 400; font-size: .82rem; color: var(--muted); }
+    .bl-fold { padding-top: 12px; }
     .bl-btns { flex: 0 0 100%; display: flex; gap: 8px; }
     .bl-btns .mini-btn { flex: 1; min-height: 42px; font-size: .9rem; }
     .fold > summary, #weekCard .pr-all > summary { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0; border: 0; list-style: none; cursor: pointer; color: var(--text); font-size: 1rem; font-weight: 600; }
@@ -1162,6 +1165,11 @@
     .fold > summary::before { content: ""; order: 1; flex: 1; }
     .fold > summary > span, .fold > summary::after { order: 2; }
     .fold[open] > summary { margin-bottom: 10px; }
+    #ovIncome { color: #6ee7b7; }
+    #ovMonth.bad { color: #fda4af; }
+    #ovMonth.good { color: #6ee7b7; }
+    #ovBills, #ovLater, #ovKept { color: #fcd34d; }
+    .ov .ln.res b.bad { color: #ff7070; }
     #ovBillsRow small { display: block; font-size: .8rem; opacity: .75; line-height: 1.4; margin-top: 2px; }
     #ovBillsRow small:empty { display: none; }
     .stop-box { text-align: center; max-width: 420px; }
@@ -1172,7 +1180,11 @@
     .stop-box p.f:empty { display: none; }
     .stop-box p:not(.f) { margin: 6px 0 18px; font-size: 1rem; }
     .stop-box .btn { width: 100%; min-height: 48px; margin-top: 8px; }
-    .tx-first { font-size: .86rem; color: var(--muted); margin: 0 0 10px; }
+    .tx-first { font-size: .95rem; font-weight: 700; line-height: 1.4; margin: -4px 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--success-bg); color: #065f46; }
+    .tx-first.bad { background: var(--danger-bg); color: #b91c1c; }
+    body.dark .tx-first { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    body.dark .tx-first.bad { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .tx-first:empty { display: none; }
     .tx-think { font-size: .86rem; font-weight: 600; color: var(--danger); margin: 0 0 12px; }
     .tx-think:empty { display: none; }
     .mm-note { font-size: .92rem; font-weight: 600; margin: 4px 0 10px; }
@@ -1254,7 +1266,7 @@
   <div class="w-sheet" id="watchPicker"><div class="in">
     <h4 id="wPickTitle">Pick category</h4>
     <div id="wPickList"></div>
-    <button class="w-pill mid" onclick="closeWatchSheets()">✕ Close</button>
+    <button class="w-pill mid" onclick="watchBackOne()">✕ Close</button>
   </div></div>
 
   <!-- Watch: "still want it?" -->
@@ -1332,6 +1344,7 @@
         <div class="ln"><span>Income</span><b id="ovIncome">₹0</b></div>
         <div class="ln"><span>Expenses</span><b id="ovMonth">₹0</b></div>
         <button type="button" class="ln" id="ovBillsRow" onclick="openBills()"><span>Bills due ›<small>From last month's record</small></span><b id="ovBills">₹0</b></button>
+        <button type="button" class="ln" id="ovLaterRow" onclick="billsOpen.later = true; openBills()"><span>Bills later this month ›</span><b id="ovLater">₹0</b></button>
         <div class="ln" id="ovKeptRow"><span>Kept for card, savings</span><b id="ovKept">₹0</b></div>
         <div class="ln res"><span id="ovTitle">Left</span><b id="ovBig">₹0</b></div>
         <div class="td" id="ovTodayBox">
@@ -1670,6 +1683,7 @@
         <h3 id="modalTitle">Add Expense</h3>
         <button class="icon-btn" onclick="closeModal()">✕</button>
       </div>
+      <div class="tx-first" id="txMoney"></div>
       <form id="txForm" onsubmit="saveTransaction(event)">
         <input type="hidden" id="txId" />
         <div class="form-group">
@@ -1705,7 +1719,6 @@
             <option value="Auto-Debit">Auto-Debit / Bank</option>
           </select>
         </div>
-        <div class="tx-first">Enter it first, then pay.</div>
         <div class="tx-think" id="txThink" aria-live="polite"></div>
         <div class="btn-row" style="justify-content: flex-end;">
           <button type="button" class="btn del-btn" id="txDeleteBtn" style="display:none;" onclick="deleteFromForm()">Delete</button>
@@ -3036,18 +3049,66 @@
     }
 
     // ---- Sheets (picker / number pad). The watch's back swipe closes them. ----
-    function showWatchSheet(id) {
-      document.querySelectorAll(".w-sheet").forEach(s => s.classList.toggle("open", s.id === id));
-      if (!(history.state && history.state.ws)) history.pushState({ ws: 1, d: (history.state || {}).d || 0 }, "");
+    // Open screens are kept in order (list, number pad, saved…). Each one is one step in the browser's history,
+    // so the watch's Back always closes only the top one.
+    let wStack = [], wBusy = 0, wQueue = [];
+    const wScroll = {};
+    function wPaint() {
+      const top = wStack[wStack.length - 1];
+      document.querySelectorAll(".w-sheet").forEach(el => {
+        const on = el.id === top, was = el.classList.contains("open");
+        if (was && !on) wScroll[el.id] = el.scrollTop;
+        el.classList.toggle("open", on);
+        if (on && !was) el.scrollTop = wScroll[el.id] || 0;
+      });
+      const done = document.getElementById("wDone");
+      if (top !== "wDone" && done.classList.contains("open")) { clearTimeout(watchDoneTimer); watchUndoFn = null; }
+      done.classList.toggle("open", top === "wDone");
     }
-    function hideWatchSheets() {
-      document.querySelectorAll(".w-sheet").forEach(s => s.classList.remove("open"));
+    // Goes back in the history for screens the app closed itself; anything asked meanwhile waits for it
+    function wGo(n) {
+      if (n <= 0) return;
+      wBusy = setTimeout(wReady, 700);
+      history.go(-n);
+    }
+    function wReady() {
+      clearTimeout(wBusy);
+      wBusy = 0;
+      while (wQueue.length && !wBusy) wQueue.shift()();
+    }
+    function showWatchSheet(id) {
+      if (wBusy) return void wQueue.push(() => showWatchSheet(id));
+      const at = wStack.indexOf(id), top = wStack[wStack.length - 1];
+      let back = 0;
+      if (at >= 0) { back = wStack.length - 1 - at; wStack.length = at + 1; }
+      else if (top === "watchStop" || top === "wDone") wStack[wStack.length - 1] = id;   // these are never returned to
+      else { wStack.push(id); history.pushState({ ws: wStack.length, d: (history.state || {}).d || 0 }, ""); }
+      wPaint();
+      wGo(back);
+    }
+    // The saved screen takes the place of everything that led to it: Back from it is the first screen
+    function showOnlyDone() {
+      if (wBusy) return void wQueue.push(showOnlyDone);
+      if (!wStack.length) return showWatchSheet("wDone");
+      const back = wStack.length - 1;
+      wStack = ["wDone"];
+      wPaint();
+      wGo(back);
     }
     function closeWatchSheets() {
-      hideWatchSheets();
-      if (history.state && history.state.ws) history.back();
+      if (wBusy) return void wQueue.push(closeWatchSheets);
+      const back = wStack.length;
+      wStack = [];
+      wPaint();
+      wGo(back);
     }
-    window.addEventListener("popstate", () => { if (!(history.state && history.state.ws)) hideWatchSheets(); });
+    function watchBackOne() { if (wStack.length && !wBusy) history.back(); }
+    window.addEventListener("popstate", () => {
+      if (wBusy) return wReady();
+      const n = (history.state && history.state.ws) || 0;
+      if (n < wStack.length) { wStack.length = n; wPaint(); }
+      else if (n > wStack.length) wGo(n - wStack.length);
+    });
 
     // wishMode: the amount goes to the wait list instead of the expenses
     let watchPickCtx = { wishMode: false, wishId: "" };
@@ -3061,6 +3122,7 @@
           const cats = state.categories.filter(c => c.sectionId === sec.id);
           return cats.length ? `<div class="w-label">${escapeHtml(sec.name)}</div>` + cats.map(watchCatPill).join("") : "";
         }).join("");
+      wScroll.watchPicker = 0;
       showWatchSheet("watchPicker");
       document.getElementById("watchPicker").scrollTop = 0;
     }
@@ -3174,15 +3236,15 @@
       al.style.display = alert ? "block" : "none";
       al.classList.toggle("over", !!(alert && alert.over));
       al.classList.toggle("soft", !!(alert && alert.soft && !alert.over));
-      document.getElementById("wDone").classList.add("open");
+      showOnlyDone();
       clearTimeout(watchDoneTimer);
       watchDoneTimer = setTimeout(hideWatchDone, alert || feelTx ? 6000 : 3500);
     }
 
     function hideWatchDone() {
       clearTimeout(watchDoneTimer);
-      document.getElementById("wDone").classList.remove("open");
       watchUndoFn = null;
+      closeWatchSheets();
     }
 
     function watchUndo() {
@@ -3255,7 +3317,6 @@
       showWatchSheet("watchPadOverlay");
     }
 
-    function closeWatchPad() { closeWatchSheets(); }
 
     function wpRefresh() {
       const c = watchPadCtx;
@@ -3300,7 +3361,7 @@
     function wpBackspace() {
       const c = watchPadCtx;
       buzz(10);
-      if (!c.value) return closeWatchPad();
+      if (!c.value) return watchBackOne();
       c.value = c.prefilled ? "" : c.value.slice(0, -1);
       c.prefilled = false;
       wpRefresh();
@@ -3320,7 +3381,6 @@
       c.value = ""; // a double tap cannot save twice
       const d = new Date();
       if (c.yesterday) d.setDate(d.getDate() - 1);
-      closeWatchPad();
       window.scrollTo(0, 0);
       if (c.wishMode) {
         const w = addWish(c.note, amt, c.categoryId);
@@ -3447,23 +3507,36 @@
       const emi = emiSections(), coreIds = getCoreSectionIds(), spentBy = {}, txs = getMonthTransactions(ym);
       const add = l => l.reduce((a, t) => a + (Number(t.amount) || 0), 0);
       txs.forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
-      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, bills: [], skipped: [], food: 0, aside: 0 };
+      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, billsLater: 0, bills: [], later: [], skipped: [], food: 0, aside: 0 };
       p.left = p.income - p.spent;
       if (now) {
         // Bills not paid yet: from the reminder, else the budget, else (EMIs and rent) what was paid last month
-        const t0 = new Date(), paidBefore = {};
-        getMonthTransactions(getLocalYearMonth(new Date(t0.getFullYear(), t0.getMonth() - 1, 1))).forEach(t => { paidBefore[t.categoryId] = (paidBefore[t.categoryId] || 0) + (Number(t.amount) || 0); });
+        const t0 = new Date(), paidBefore = {}, countBefore = {}, dayBefore = {}, countNow = {}, lastDay = new Date(t0.getFullYear(), t0.getMonth() + 1, 0).getDate();
+        txs.forEach(t => { countNow[t.categoryId] = (countNow[t.categoryId] || 0) + 1; });
+        getMonthTransactions(getLocalYearMonth(new Date(t0.getFullYear(), t0.getMonth() - 1, 1))).forEach(t => {
+          const c = t.categoryId, d = Number(String(t.date).slice(8, 10));
+          paidBefore[c] = (paidBefore[c] || 0) + (Number(t.amount) || 0);
+          countBefore[c] = (countBefore[c] || 0) + 1;
+          dayBefore[c] = Math.min(dayBefore[c] || 31, d);
+        });
         const billIds = state.sections.filter(s => !coreIds.includes(s.id) && (emi.includes(s.id) || (s.isFixed && s.id !== "household"))).map(s => s.id);
         state.categories.filter(c => billIds.includes(c.sectionId) && c.id !== "card_interest").forEach(c => {
           const rems = state.reminders.filter(x => x.categoryId === c.id);
           const plan = rems.length ? rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0)
             : getCatBudget(c, ym) || (emi.includes(c.sectionId) || c.sectionId === "housing" ? paidBefore[c.id] || 0 : 0);
           const guess = !rems.length && !getCatBudget(c, ym), paid = spentBy[c.id] || 0;
-          // A guess from last month: once rent or electricity is paid, a smaller bill does not mean something is left
-          const rest = guess && paid && c.sectionId === "housing" ? 0 : Math.max(0, plan - paid);
+          // Entered this month = paid, whatever the amount. Only a category shared by several EMIs keeps what is missing.
+          const live = rems.filter(x => x.active !== false), shared = live.length > 1 || (guess && c.id === "emi_general" && countNow[c.id] < countBefore[c.id]);
+          const rest = paid && !shared ? 0 : Math.max(0, plan - paid);
           if (rest < 1) return;
-          const bill = { id: c.id, sectionId: c.sectionId, remId: (rems.find(x => x.active !== false) || {}).id || "", name: c.name, amount: Math.round(rest), guess };
+          // The day it is due: the reminder's date, else the day it was paid last month. It shows from 3 days before.
+          const next = live.map(x => String(x.dueDate || "")).filter(Boolean).sort()[0] || "";
+          const day = next ? (next.slice(0, 7) > ym ? 99 : next.slice(0, 7) < ym ? 1 : Number(next.slice(8, 10))) : dayBefore[c.id] ? Math.min(dayBefore[c.id], lastDay) : 1;
+          const bill = { id: c.id, sectionId: c.sectionId, remId: (live[0] || {}).id || "", name: c.name, amount: Math.round(rest), guess, day };
+          const closed = state.aside.find(a => a.id === "closed_" + c.id);
+          if (closed && !(guess && getLocalYearMonth(new Date(t0.getFullYear(), t0.getMonth() - 1, 1)) > closed.ym)) return p.skipped.push({ ...bill, closed: true });
           if (state.aside.some(a => a.id === skipId(c.id, ym))) return p.skipped.push(bill);
+          if (t0.getDate() < day - 3) { p.billsLater += rest; return p.later.push(bill); }
           p.billsDue += rest;
           p.bills.push(bill);
         });
@@ -3472,10 +3545,10 @@
         const coreSpent = add(txs.filter(t => coreIds.includes(t.sectionId)));
         const budgetLeft = Math.max(0, state.categories.filter(c => coreIds.includes(c.sectionId)).reduce((a, c) => a + getCatBudget(c, ym), 0) - coreSpent);
         p.food = day >= 10 && coreSpent ? Math.min(budgetLeft, coreSpent / day * daysLeft) : budgetLeft;
-        p.billsDue = Math.round(p.billsDue); p.food = Math.round(p.food);
+        p.billsDue = Math.round(p.billsDue); p.billsLater = Math.round(p.billsLater); p.food = Math.round(p.food);
         p.aside = asideAmount();
       }
-      p.kept = p.billsDue + p.aside;
+      p.kept = p.billsDue + p.billsLater + p.aside;
       p.open = Math.round(p.left - p.kept);          // the only money that may be spent now, and only for needs
       p.short = p.income && p.open < 0 ? -p.open : 0;
       if (now) {
@@ -3495,22 +3568,42 @@
     function closeBills() { document.getElementById("billsModal").classList.remove("open"); }
     function renderBills() {
       const p = planFor(getLocalYearMonth(new Date())), q = x => escapeHtml(x);
-      const row = (b, off) => `<div class="bl-row"><div><span>${q(b.name)}</span><small>${off ? "Skipped this month" : b.guess ? "Paid last month, not yet this month" : "From your reminder or budget"}</small></div><b>${formatINR(b.amount)}</b>
-        <div class="bl-btns">${off ? `<button type="button" class="mini-btn" onclick="skipBill('${q(b.id)}', false)">Bring back</button>`
-          : `<button type="button" class="mini-btn primary" onclick="payBill('${q(b.id)}')">Paid</button><button type="button" class="mini-btn" onclick="skipBill('${q(b.id)}', true)">Skip this month</button>`}</div></div>`;
-      document.getElementById("billsList").innerHTML = (p.bills.map(b => row(b)).join("") || `<p class="cc-tip">No bills left this month.</p>`) + p.skipped.map(b => row(b, true)).join("");
+      const month = new Date().toLocaleDateString("en-IN", { month: "short" });
+      const row = (b, kind) => `<div class="bl-row"><div><span>${q(b.name)}</span><small>${kind === "off" ? (b.closed ? "Closed" : "Skipped this month")
+          : b.day > 31 ? "Not due this month" : b.guess ? `Around ${b.day} ${month}, as last month` : `Due ${b.day} ${month}`}</small></div><b>${formatINR(b.amount)}</b>
+        <div class="bl-btns">${kind === "off" ? `<button type="button" class="mini-btn" onclick="bringBill('${q(b.id)}')">Bring back</button>${b.closed ? "" : `<button type="button" class="mini-btn" onclick="closeBill('${q(b.id)}')">Closed</button>`}`
+          : `<button type="button" class="mini-btn primary" onclick="payBill('${q(b.id)}')">Paid</button><button type="button" class="mini-btn" onclick="skipBill('${q(b.id)}')">Skip</button><button type="button" class="mini-btn" onclick="closeBill('${q(b.id)}')">Closed</button>`}</div></div>`;
+      const fold = (id, title, list, kind) => list.length ? `<details class="fold bl-fold" ${billsOpen[id] ? "open" : ""} ontoggle="billsOpen.${id} = this.open"><summary>${title} (${list.length})</summary>${list.map(b => row(b, kind)).join("")}</details>` : "";
+      document.getElementById("billsList").innerHTML = (p.bills.length ? p.bills.map(b => row(b)).join("") + `<p class="cc-tip">Skip hides it for this month. Closed means it has ended.</p>` : `<p class="cc-tip">Nothing to pay now.</p>`)
+        + fold("later", "Later this month", p.later) + fold("off", "Skipped or closed", p.skipped, "off");
     }
-    function skipBill(catId, on) {
-      const id = skipId(catId, getLocalYearMonth(new Date()));
-      state.aside = state.aside.filter(a => a.id !== id);
-      if (on) state.aside.push({ id, skip: true });
+    const billsOpen = { later: false, off: false };
+    function changeBill(ids, add) {
+      state.aside = state.aside.filter(a => !ids.includes(a.id));
+      if (add) state.aside.push(add);
       persistState(true);
       renderAll();
       renderBills();
     }
+    function skipBill(catId) {
+      const id = skipId(catId, getLocalYearMonth(new Date()));
+      changeBill([id], { id, skip: true });
+      showToast("Skipped for this month");
+    }
+    // An EMI that has ended stays away, until something is paid for it again in a later month
+    function closeBill(catId) {
+      const ym = getLocalYearMonth(new Date()), id = "closed_" + catId;
+      state.reminders.forEach(r => { if (r.categoryId === catId && r.active !== false) { r.active = false; r.closedBill = true; } });
+      changeBill([id, skipId(catId, ym)], { id, ym });
+      showToast("Closed. It will not come again");
+    }
+    function bringBill(catId) {
+      state.reminders.forEach(r => { if (r.categoryId === catId && r.closedBill) { r.active = true; delete r.closedBill; } });
+      changeBill(["closed_" + catId, skipId(catId, getLocalYearMonth(new Date()))]);
+    }
     // Opens the usual form with the bill filled in, so the real amount can be typed before saving
     function payBill(catId) {
-      const b = planFor(getLocalYearMonth(new Date())).bills.find(x => x.id === catId);
+      const b = planFor(getLocalYearMonth(new Date())).bills.concat(planFor(getLocalYearMonth(new Date())).later).find(x => x.id === catId);
       if (!b) return;
       closeBills();
       if (b.remId) payAndRenewReminder(b.remId); else openModalWithPreset(b.sectionId, b.id, b.name, b.amount);
@@ -3757,6 +3850,7 @@
       if (p.emi) rows.push(row("EMIs paid", p.income ? `${Math.round(p.emi / p.income * 100)}% of this month's income` : "", formatINR(p.emi)));
       if (p.emotion) rows.push(row("Emotional spending", "Entries you marked as Emotion", formatINR(p.emotion)));
       if (p.now && k.on) rows.push(row("Days within budget", `In a row. Your best is ${k.best}`, `${k.run} day${k.run === 1 ? "" : "s"}`));
+      if (p.now && p.skipped.length) rows.push(row("Skipped or closed bills", "", "", "", `<button type="button" class="mini-btn" onclick="billsOpen.off = true; openBills()">See ${p.skipped.length}</button>`));
       if (v !== null && Math.abs(v) >= 1) rows.push(row("Compared with last month", "Spending up to this date", `${formatINR(Math.abs(v))} ${v < 0 ? "less" : "more"}`, v < 0 ? "text-success" : "text-danger"));
       const more = (p.now ? row("Last 7 days", `Without fixed bills. ${weekCompareText(w)}`, formatINR(w.total)) : "")
         + past.map(x => row(formatMonthTitle(x.ym), x.income ? `Income ${formatINR(x.income)}, ${x.left < 0 ? "overspent" : "left"} ${formatINR(Math.abs(x.left))}` : "No income added", `${formatINR(x.spent)} spent`)).join("");
@@ -4056,14 +4150,17 @@
 
       const isNow = currentMonth === nowYM;
       const ovIncome = getMonthIncome().reduce((a, x) => a + (Number(x.amount) || 0), 0), plan = planFor(currentMonth), ovLeft = plan.open;
-      document.getElementById("ovBillsRow").style.display = ovIncome && (plan.billsDue || plan.skipped.length) ? "" : "none";
+      document.getElementById("ovBillsRow").style.display = ovIncome && plan.billsDue ? "" : "none";
+      document.getElementById("ovLaterRow").style.display = ovIncome && plan.billsLater ? "" : "none";
+      document.getElementById("ovLater").textContent = formatINR(plan.billsLater);
       document.getElementById("ovBills").textContent = formatINR(plan.billsDue);
-      document.querySelector("#ovBillsRow small").textContent = !plan.bills.length ? "Skipped this month" : plan.bills.some(b => b.guess) ? "From last month's record" : "";
+      document.querySelector("#ovBillsRow small").textContent = plan.bills.some(b => b.guess) ? "From last month's record" : "";
       document.getElementById("ovKeptRow").style.display = ovIncome && plan.aside ? "" : "none";
       document.getElementById("ovKept").textContent = formatINR(plan.aside);
       document.getElementById("ovMonthName").textContent = formatMonthTitle(currentMonth);
       document.getElementById("ovIncome").textContent = ovIncome ? formatINR(ovIncome) : "Not added";
       document.getElementById("ovMonth").textContent = formatINR(grandTotal);
+      document.getElementById("ovMonth").className = ovIncome ? (grandTotal > ovIncome ? "bad" : "good") : "";
       document.getElementById("ovTitle").textContent = ovIncome && ovLeft < 0 ? (isNow ? "Need" : "Overspent") : (isNow ? "Left for needs" : "Left");
       const bigEl = document.getElementById("ovBig");
       bigEl.textContent = ovIncome || !grandTotal ? formatINR(Math.abs(ovLeft)) : "—";
@@ -4291,7 +4388,8 @@
 
       const filteredSum = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
       const monthFull = new Date(currentMonth + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-      const typed = document.getElementById("searchInput").value.trim();
+      const typed = document.getElementById("searchInput").value.trim(), earned = getMonthIncome().reduce((a, x) => a + (Number(x.amount) || 0), 0);
+      document.getElementById("dailyFilterCount").className = !typed && secF === "all" && modeF === "all" && !dateF && earned ? (filteredSum > earned ? "bad" : "good") : "";
       document.getElementById("dailyTitle").textContent = typed ? `“${typed}” in ${monthFull}` : monthFull;
       document.getElementById("dailyFilterCount").textContent = `${list.length} ${typed ? (list.length === 1 ? "time" : "times") : (list.length === 1 ? "entry" : "entries")} • ${formatINR(filteredSum)} spent`;
 
@@ -4592,6 +4690,15 @@
     // =========================================================================
     // TRANSACTION MODAL & CRUD (+ Inline Category Quick-Create)
     // =========================================================================
+    // The state of the money, seen as soon as the form opens and before anything is paid
+    function showTxMoney(on) {
+      const el = document.getElementById("txMoney"), p = planFor(getLocalYearMonth(new Date()));
+      const bad = p.short >= 1 || p.today < 0;
+      el.classList.toggle("bad", bad);
+      el.textContent = !on || !p.income ? "" : p.short >= 1 ? `Need ${formatINR(p.short)}. Only food and bills now.`
+        : p.today < 0 ? `Over today by ${formatINR(-p.today)}. Stop for today.` : `You can spend ${formatINR(p.today)} today`;
+    }
+    const SMALL_SPEND = 50; // up to this amount the line above is enough; the full stop is for bigger ones
     function openAddModal() {
       if (!state.sections.length) {
         showToast("Create a section first");
@@ -4600,6 +4707,7 @@
       }
       pendingWishId = "";
       document.getElementById("modalTitle").textContent = "Add Expense";
+      showTxMoney(true);
       document.getElementById("txDeleteBtn").style.display = "none";
       document.getElementById("txId").value = "";
       document.getElementById("txAmount").value = "";
@@ -4626,6 +4734,7 @@
       if (!tx) return;
       pendingWishId = "";
       document.getElementById("modalTitle").textContent = "Edit Expense";
+      showTxMoney(false);
       document.getElementById("txDeleteBtn").style.display = "";
       document.getElementById("txId").value = tx.id;
       document.getElementById("txAmount").value = tx.amount;
@@ -5072,7 +5181,7 @@
         return showToast("Pick a category once, next time it fills itself", 3500);
       }
 
-      const stop = !id && !stopPassed && !pendingWishId && txFeel !== "need" && isExtraSpend(sectionId, categoryId) ? stopReason(categoryId, amount) : null;
+      const stop = !id && amount > SMALL_SPEND && !stopPassed && !pendingWishId && txFeel !== "need" && isExtraSpend(sectionId, categoryId) ? stopReason(categoryId, amount) : null;
       if (stop) {
         document.getElementById("stAmt").textContent = stop.amt;
         document.getElementById("stWhy").textContent = stop.why;
@@ -6301,7 +6410,9 @@
       }
 
       renderAll();
-      if (!(history.state && history.state.ws)) matchBackSteps();   // after a refresh the app starts on Overview again
+      const oldSheets = (history.state && history.state.ws) || 0;
+      if (oldSheets) { wQueue.push(matchBackSteps); wGo(oldSheets); }
+      else matchBackSteps();   // after a refresh the app starts on Overview again
 
       const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
       const savedDoc = localStorage.getItem(FB_DOC_KEY) || DEFAULT_SYNC_DOC_ID;
