@@ -995,6 +995,12 @@
     .day-head, .day-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
     .day-head { justify-content: space-between; min-height: 58px; padding: 10px 14px; }
     .day-head b { font-size: .98rem; }
+    .day-head > span:first-child { min-width: 0; }
+    .day-head small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .day-head .amt.over { color: var(--danger); }
+    .dl-top { min-width: 0; }
+    .dl-top b { display: block; font-size: 1.2rem; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+    #dailyFilterCount { font-size: 1rem; font-weight: 700; color: var(--primary); }
     .day-head small, .day-row small { display: block; color: var(--muted); font-size: .78rem; font-weight: 500; }
     .day-head .amt { font-weight: 800; white-space: nowrap; }
     .day-row { padding: 9px 14px; min-height: 54px; border-top: 1px solid var(--border); }
@@ -1139,6 +1145,25 @@
     .cc-dot.loan { border-radius: 50%; width: 18px; margin: 0 4px; }
     .cc-add { display: block; margin: 8px 0 0; }
     .cc-tip { font-size: .84rem; color: var(--muted); margin: 6px 0 14px; }
+    #weekCard .pr-all { border-top: 0; margin-top: 0; padding-top: 0; }
+    #weekCard .pr-all > summary { border-top: 0; margin: 0; }
+    #ovBillsRow { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .bl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .bl-row:last-child { border-bottom: 0; }
+    .bl-row > div:first-child { flex: 1; min-width: 0; font-weight: 600; }
+    .bl-row small { display: block; font-weight: 400; font-size: .82rem; color: var(--muted); }
+    .bl-btns { flex: 0 0 100%; display: flex; gap: 8px; }
+    .bl-btns .mini-btn { flex: 1; min-height: 42px; font-size: .9rem; }
+    .fold > summary, #weekCard .pr-all > summary { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 0; border: 0; list-style: none; cursor: pointer; color: var(--text); font-size: 1rem; font-weight: 600; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .fold[open] > summary::after { transform: rotate(225deg); margin-top: 4px; }
+    .fold > summary > span { font-size: .84rem; font-weight: 600; float: none; }
+    .fold > summary::before { content: ""; order: 1; flex: 1; }
+    .fold > summary > span, .fold > summary::after { order: 2; }
+    .fold[open] > summary { margin-bottom: 10px; }
+    #ovBillsRow small { display: block; font-size: .8rem; opacity: .75; line-height: 1.4; margin-top: 2px; }
+    #ovBillsRow small:empty { display: none; }
     .stop-box { text-align: center; max-width: 420px; }
     .stop-box .q { font-size: 1.5rem; font-weight: 800; color: var(--danger); }
     .stop-box .a { font-size: 1.9rem; font-weight: 800; line-height: 1.25; margin-top: 4px; }
@@ -1306,7 +1331,8 @@
         <div class="mo" id="ovMonthName"></div>
         <div class="ln"><span>Income</span><b id="ovIncome">₹0</b></div>
         <div class="ln"><span>Expenses</span><b id="ovMonth">₹0</b></div>
-        <div class="ln" id="ovKeptRow"><span>Kept for <em id="ovKeptFor"></em></span><b id="ovKept">₹0</b></div>
+        <button type="button" class="ln" id="ovBillsRow" onclick="openBills()"><span>Bills due ›<small>From last month's record</small></span><b id="ovBills">₹0</b></button>
+        <div class="ln" id="ovKeptRow"><span>Kept for card, savings</span><b id="ovKept">₹0</b></div>
         <div class="ln res"><span id="ovTitle">Left</span><b id="ovBig">₹0</b></div>
         <div class="td" id="ovTodayBox">
           <div><span>Spent today</span><b id="ovToday">₹0</b></div>
@@ -1360,10 +1386,7 @@
       <div class="card" id="weekCard" style="margin-bottom:14px;"></div>
       <!-- Wait list: park a purchase for a day before deciding -->
       <div class="card" id="wishCard" style="margin-bottom:14px;">
-        <div class="wk-top">
-          <strong>🛑 Wait List</strong>
-          <span id="wishSaved" class="text-success" style="font-size:0.84rem;font-weight:700;"></span>
-        </div>
+        <details class="fold"><summary>Wait list<span id="wishSaved" class="text-success"></span></summary>
         <div class="budget-hint">Feel like buying something you may not need? Park it here for 1 day, then decide.</div>
         <form class="wish-form" onsubmit="addWishFromForm(event)">
           <input type="text" id="wishName" maxlength="40" placeholder="What?" required aria-label="What do you want to buy" />
@@ -1372,6 +1395,7 @@
         </form>
         <div id="wishList"></div>
         <button type="button" class="link-btn" onclick="openEmiCheck()">Buying it on EMI? Check first</button>
+        </details>
       </div>
       </div>
       <div class="dash-main">
@@ -1406,7 +1430,7 @@
           <input type="date" id="dateFilter" onchange="renderDaily()" />
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; color:var(--muted);">
-          <span id="dailyFilterCount">0 transactions</span>
+          <span class="dl-top"><b id="dailyTitle"></b><span id="dailyFilterCount"></span></span>
           <span style="display:flex;gap:6px;">
             <button class="mini-btn" id="clearFiltersBtn" onclick="clearFilters()">Clear</button>
             <button class="mini-btn" id="dayAllBtn" onclick="toggleAllDays()">Open all</button>
@@ -1931,6 +1955,17 @@
       <div class="form-group"><label for="payAmount" id="payLabel">Amount paid (₹)</label><input type="text" id="payAmount" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
       <p class="cc-tip" id="payTip"></p>
       <button type="button" class="btn" style="width:100%" onclick="savePay()">Save</button>
+    </div>
+  </div>
+
+  <!-- Bills still to pay -->
+  <div class="modal-backdrop" id="billsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Bills due</h3>
+        <button type="button" class="icon-btn" onclick="closeBills()" aria-label="Close">✕</button>
+      </div>
+      <div id="billsList"></div>
     </div>
   </div>
 
@@ -2914,7 +2949,7 @@
       // Money first: if more is spent than earned, that is the first thing to see before any new entry
       const money = planFor(nowYM);
       if (money.short >= 1) {
-        headEl.textContent = `${formatINR(money.short)} short`;
+        headEl.textContent = `Need ${formatINR(money.short)}`;
         headEl.style.color = "#f87171";
         leftEl.textContent = "Only food and bills now" + (dueList.length ? ` 🔔${dueList.length}` : "");
         leftEl.style.color = "#fca5a5";
@@ -3361,7 +3396,7 @@
       if (!cat || date !== getLocalDateStr()) return null;
       if (getCoreSectionIds().includes(cat.sectionId)) {
         const m = planFor(date.slice(0, 7));
-        if (m.short >= 1) return { over: true, soft: true, text: `You are ${formatINR(m.short)} short` };   // food is needed: no warning buzz
+        if (m.short >= 1) return { over: true, soft: true, text: `You need ${formatINR(m.short)} more` };   // food is needed: no warning buzz
         if (!budgetStreak().on && !m.income) return null;
         const left = todayAllowance(), run = budgetStreak().run;
         if (m.income && m.today >= 0) return { soft: true, text: `${formatINR(m.today)} more for today${run > 1 ? ` · 🔥${run} days` : ""}` };
@@ -3371,7 +3406,7 @@
       }
       if (!asksFeel(cat.sectionId)) return null;
       const p = planFor(date.slice(0, 7));
-      if (p.short >= 1) return { over: true, text: `You are ${formatINR(p.short)} short. Stop here` };
+      if (p.short >= 1) return { over: true, text: `You need ${formatINR(p.short)} more. Stop here` };
       const b = catLeft(catId, date.slice(0, 7));
       return b ? { soft: true, text: `${formatINR(b.left)} left for ${b.name}` } : null;
     }
@@ -3412,7 +3447,7 @@
       const emi = emiSections(), coreIds = getCoreSectionIds(), spentBy = {}, txs = getMonthTransactions(ym);
       const add = l => l.reduce((a, t) => a + (Number(t.amount) || 0), 0);
       txs.forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
-      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, food: 0, aside: 0 };
+      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, bills: [], skipped: [], food: 0, aside: 0 };
       p.left = p.income - p.spent;
       if (now) {
         // Bills not paid yet: from the reminder, else the budget, else (EMIs and rent) what was paid last month
@@ -3423,7 +3458,14 @@
           const rems = state.reminders.filter(x => x.categoryId === c.id);
           const plan = rems.length ? rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0)
             : getCatBudget(c, ym) || (emi.includes(c.sectionId) || c.sectionId === "housing" ? paidBefore[c.id] || 0 : 0);
-          p.billsDue += Math.max(0, plan - (spentBy[c.id] || 0));
+          const guess = !rems.length && !getCatBudget(c, ym), paid = spentBy[c.id] || 0;
+          // A guess from last month: once rent or electricity is paid, a smaller bill does not mean something is left
+          const rest = guess && paid && c.sectionId === "housing" ? 0 : Math.max(0, plan - paid);
+          if (rest < 1) return;
+          const bill = { id: c.id, sectionId: c.sectionId, remId: (rems.find(x => x.active !== false) || {}).id || "", name: c.name, amount: Math.round(rest), guess };
+          if (state.aside.some(a => a.id === skipId(c.id, ym))) return p.skipped.push(bill);
+          p.billsDue += rest;
+          p.bills.push(bill);
         });
         // Food for the days left: the budget left, but after the 10th not more than the usual pace of this month
         const d = new Date(), day = d.getDate(), daysLeft = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - day;
@@ -3447,6 +3489,33 @@
       return p;
     }
 
+    // ---- Bills still to pay: check each one, then pay it or skip it for this month ----
+    function skipId(catId, ym) { return "skip_" + ym + "_" + catId; }
+    function openBills() { renderBills(); document.getElementById("billsModal").classList.add("open"); }
+    function closeBills() { document.getElementById("billsModal").classList.remove("open"); }
+    function renderBills() {
+      const p = planFor(getLocalYearMonth(new Date())), q = x => escapeHtml(x);
+      const row = (b, off) => `<div class="bl-row"><div><span>${q(b.name)}</span><small>${off ? "Skipped this month" : b.guess ? "Paid last month, not yet this month" : "From your reminder or budget"}</small></div><b>${formatINR(b.amount)}</b>
+        <div class="bl-btns">${off ? `<button type="button" class="mini-btn" onclick="skipBill('${q(b.id)}', false)">Bring back</button>`
+          : `<button type="button" class="mini-btn primary" onclick="payBill('${q(b.id)}')">Paid</button><button type="button" class="mini-btn" onclick="skipBill('${q(b.id)}', true)">Skip this month</button>`}</div></div>`;
+      document.getElementById("billsList").innerHTML = (p.bills.map(b => row(b)).join("") || `<p class="cc-tip">No bills left this month.</p>`) + p.skipped.map(b => row(b, true)).join("");
+    }
+    function skipBill(catId, on) {
+      const id = skipId(catId, getLocalYearMonth(new Date()));
+      state.aside = state.aside.filter(a => a.id !== id);
+      if (on) state.aside.push({ id, skip: true });
+      persistState(true);
+      renderAll();
+      renderBills();
+    }
+    // Opens the usual form with the bill filled in, so the real amount can be typed before saving
+    function payBill(catId) {
+      const b = planFor(getLocalYearMonth(new Date())).bills.find(x => x.id === catId);
+      if (!b) return;
+      closeBills();
+      if (b.remId) payAndRenewReminder(b.remId); else openModalWithPreset(b.sectionId, b.id, b.name, b.amount);
+    }
+
     // Kept aside every month for the credit card and savings: one amount, typed once
     function asideAmount() { const x = state.aside.find(a => a.id === "aside"); return x ? Number(x.amount) || 0 : 0; }
     function setAside() {
@@ -3465,9 +3534,9 @@
     function moneySteps(p) {
       const month = formatMonthTitle(p.ym).split(" ")[0];
       if (!p.income) return { title: "Add your income first", steps: [`Tap "+ Add income" and type what you got in ${month}.`, "Then this page can tell you how much is left."] };
-      if (p.short) return { bad: true, title: `You are ${formatINR(p.short)} short this month`, steps: [
+      if (p.short) return { bad: true, title: `You need ${formatINR(p.short)} more this month`, steps: [
         `Earn ${formatINR(p.short)} more. If any ${month} income is not entered yet, add it.`,
-        p.billsDue ? `Bills of ${formatINR(p.billsDue)} are still to be paid. Pay them first.` : "",
+        p.billsDue ? `Pay the bills first: ${formatINR(p.billsDue)}.` : "",
         "Until more income comes, spend only on food and bills.",
         "Do not use the credit card to fill this gap."].filter(Boolean) };
       const free = p.open - p.food, c = cardDue(), steps = ["This money is only for food and needs."];
@@ -3485,7 +3554,7 @@
     function renderTodo() {
       const el = document.getElementById("todoCard"), p = planFor(currentMonth);
       el.style.display = p.now ? "" : "none";
-      el.innerHTML = p.now ? `<div class="td-k">What to do now</div>${stepsHtml(p)}` : "";
+      el.innerHTML = p.now ? `<details class="fold" ${todoOpen ? "open" : ""} ontoggle="todoOpen = this.open"><summary>What to do now</summary>${stepsHtml(p)}</details>` : "";
     }
 
     // Days in a row within budget. A day counts when Core spending stayed within that morning's daily limit and
@@ -3631,7 +3700,7 @@
       if (!payInterest && n > max) return showToast(`Only ${formatINR(max)} is due here`);
       const at = Date.now(), entry = { id: "due_" + at, at, due: now.due + (payInterest ? n : -n), cards, loans: clone(lastLoans()), loan: now.loan, paid: now.paid + (payInterest ? 0 : n) };
       if (payInterest) {
-        const cat = interestCategory(), tx = { id: "tx_" + at + "_int", date: getLocalDateStr(), sectionId: cat.sectionId, categoryId: cat.id, amount: n, note: "Card interest" + (card ? ", " + card.name : ""), mode: "Credit Card" };
+        const cat = interestCategory(), tx = { id: "tx_" + at + "_int", date: getLocalDateStr(), sectionId: cat.sectionId, categoryId: cat.id, amount: n, note: "Card interest" + (card ? ", " + card.name : ""), mode: "Card" };
         state.transactions.push(tx);
         if (card) { card.rate = Math.round(n / card.due * 10000) / 10000; card.due += n; }
         entry.interest = n; entry.txId = tx.id;
@@ -3674,7 +3743,7 @@
       return before ? add(getMonthTransactions(getLocalYearMonth(now)).filter(t => t.date <= getLocalDateStr(now))) - before : null;
     }
 
-    let moneyMore = false, progressOpen = false;
+    let todoOpen = false, moneyMore = false, progressOpen = false;
     // Progress: one row, one fact
     function renderWeekCard() {
       renderTodo();
@@ -3690,10 +3759,10 @@
       if (p.now && k.on) rows.push(row("Days within budget", `In a row. Your best is ${k.best}`, `${k.run} day${k.run === 1 ? "" : "s"}`));
       if (v !== null && Math.abs(v) >= 1) rows.push(row("Compared with last month", "Spending up to this date", `${formatINR(Math.abs(v))} ${v < 0 ? "less" : "more"}`, v < 0 ? "text-success" : "text-danger"));
       const more = (p.now ? row("Last 7 days", `Without fixed bills. ${weekCompareText(w)}`, formatINR(w.total)) : "")
-        + past.map(x => row(formatMonthTitle(x.ym), x.income ? `Income ${formatINR(x.income)}, ${x.left < 0 ? "short" : "left"} ${formatINR(Math.abs(x.left))}` : "No income added", `${formatINR(x.spent)} spent`)).join("");
+        + past.map(x => row(formatMonthTitle(x.ym), x.income ? `Income ${formatINR(x.income)}, ${x.left < 0 ? "overspent" : "left"} ${formatINR(Math.abs(x.left))}` : "No income added", `${formatINR(x.spent)} spent`)).join("");
       const el = document.getElementById("weekCard");
       el.style.display = rows.length || more ? "" : "none";
-      el.innerHTML = `<details class="mm-more pr-all" ${progressOpen ? "open" : ""} ontoggle="if (event.target === this) progressOpen = this.open"><summary>My progress${p.now && k.run ? `<span>🔥 ${k.run} day${k.run === 1 ? "" : "s"} within budget</span>` : ""}</summary>${rows.join("")}${more ? `<details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>${p.now ? "Last 7 days and past months" : "Months before"}</summary>${more}</details>` : ""}</details>`;
+      el.innerHTML = `<details class="mm-more pr-all fold" ${progressOpen ? "open" : ""} ontoggle="if (event.target === this) progressOpen = this.open"><summary>My progress${p.now && k.run ? `<span>🔥 ${k.run} day${k.run === 1 ? "" : "s"} within budget</span>` : ""}</summary>${rows.join("")}${more ? `<details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>${p.now ? "Last 7 days and past months" : "Months before"}</summary>${more}</details>` : ""}</details>`;
     }
 
     // ---- Wait list ----
@@ -3987,13 +4056,15 @@
 
       const isNow = currentMonth === nowYM;
       const ovIncome = getMonthIncome().reduce((a, x) => a + (Number(x.amount) || 0), 0), plan = planFor(currentMonth), ovLeft = plan.open;
-      document.getElementById("ovKeptRow").style.display = ovIncome && plan.kept ? "" : "none";
-      document.getElementById("ovKept").textContent = formatINR(plan.kept);
-      document.getElementById("ovKeptFor").textContent = [plan.billsDue ? "unpaid bills" : "", plan.aside ? "card, savings" : ""].filter(Boolean).join(", ");
+      document.getElementById("ovBillsRow").style.display = ovIncome && (plan.billsDue || plan.skipped.length) ? "" : "none";
+      document.getElementById("ovBills").textContent = formatINR(plan.billsDue);
+      document.querySelector("#ovBillsRow small").textContent = !plan.bills.length ? "Skipped this month" : plan.bills.some(b => b.guess) ? "From last month's record" : "";
+      document.getElementById("ovKeptRow").style.display = ovIncome && plan.aside ? "" : "none";
+      document.getElementById("ovKept").textContent = formatINR(plan.aside);
       document.getElementById("ovMonthName").textContent = formatMonthTitle(currentMonth);
       document.getElementById("ovIncome").textContent = ovIncome ? formatINR(ovIncome) : "Not added";
       document.getElementById("ovMonth").textContent = formatINR(grandTotal);
-      document.getElementById("ovTitle").textContent = ovIncome && ovLeft < 0 ? "Short" : (isNow ? "Left for needs" : "Left");
+      document.getElementById("ovTitle").textContent = ovIncome && ovLeft < 0 ? (isNow ? "Need" : "Overspent") : (isNow ? "Left for needs" : "Left");
       const bigEl = document.getElementById("ovBig");
       bigEl.textContent = ovIncome || !grandTotal ? formatINR(Math.abs(ovLeft)) : "—";
       bigEl.classList.toggle("bad", !!ovIncome && ovLeft < 0);
@@ -4168,6 +4239,24 @@
     // =========================================================================
     // DAILY LOG VIEW (Dynamic Section Filter + Payment Mode Filter)
     // =========================================================================
+    // Rent, EMIs and other fixed bills do not make a day look bad
+    function isBillSection(id) { return !getCoreSectionIds().includes(id) && state.sections.some(x => x.id === id && x.isFixed && x.id !== "household"); }
+    // An even share of the month's budget (without bills) for one day
+    function dayLimit(ym) {
+      const total = state.categories.filter(c => !isBillSection(c.sectionId)).reduce((a, c) => a + getCatBudget(c, ym), 0);
+      return total / new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+    }
+    // The item that took the most money that day
+    function topItem(items) {
+      const by = new Map();
+      items.forEach(t => {
+        const name = t.note || getCategoryDisplay(t.categoryId).name || "Expense", k = name.toLowerCase().trim(), x = by.get(k) || { name, sum: 0 };
+        x.sum += Number(t.amount) || 0;
+        by.set(k, x);
+      });
+      const top = [...by.values()].sort((a, b) => b.sum - a.sum)[0];
+      return escapeHtml(top.name) + (by.size > 1 ? " " + formatINR(top.sum) : "");
+    }
     function renderDaily() {
       const secFilterEl = document.getElementById("sectionFilter");
       const prevSecVal = secFilterEl.value || "all";
@@ -4201,7 +4290,10 @@
       list.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
       const filteredSum = list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-      document.getElementById("dailyFilterCount").textContent = `${list.length} entries • Total ${formatINR(filteredSum)}`;
+      const monthFull = new Date(currentMonth + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+      const typed = document.getElementById("searchInput").value.trim();
+      document.getElementById("dailyTitle").textContent = typed ? `“${typed}” in ${monthFull}` : monthFull;
+      document.getElementById("dailyFilterCount").textContent = `${list.length} ${typed ? (list.length === 1 ? "time" : "times") : (list.length === 1 ? "entry" : "entries")} • ${formatINR(filteredSum)} spent`;
 
       const container = document.getElementById("dailyListContainer");
       if (list.length === 0) {
@@ -4229,8 +4321,10 @@
       const today = getLocalDateStr();
       const yd = new Date(); yd.setDate(yd.getDate() - 1);
       const yesterday = getLocalDateStr(yd);
+      const limit = dayLimit(currentMonth);
       container.innerHTML = days.map((dateStr, i) => {
         const items = grouped[dateStr];
+        const over = !filtering && limit > 0 && items.reduce((a, t) => a + (isBillSection(t.sectionId) ? 0 : Number(t.amount) || 0), 0) > limit;
         const daySum = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
         const pretty = new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
         const name = dateStr === today ? `Today, ${pretty}` : (dateStr === yesterday ? `Yesterday, ${pretty}` : pretty);
@@ -4269,8 +4363,8 @@
         return `
           <div class="day-card">
             <button class="day-head" onclick="toggleDay('${dateStr}')" aria-expanded="${open}">
-              <span><b>${name}</b><small>${items.length} ${items.length === 1 ? "entry" : "entries"}</small></span>
-              <span class="amt">${formatINR(daySum)} <span class="chev ${open ? "up" : ""}"></span></span>
+              <span><b>${name}</b><small>${items.length} ${items.length === 1 ? "entry" : "entries"} • ${topItem(items)}</small></span>
+              <span class="amt ${over ? "over" : ""}">${formatINR(daySum)} <span class="chev ${open ? "up" : ""}"></span></span>
             </button>
             ${rows}
           </div>`;
@@ -4715,7 +4809,7 @@
     function stopReason(categoryId, amount = 1) {
       const ym = getLocalYearMonth(new Date()), p = planFor(ym), b = catLeft(categoryId, ym), name = getCategoryDisplay(categoryId).name;
       const c = cardDue(), facts = [p.income ? `Income ${formatINR(p.income)}` : "", p.emi ? `EMIs ${formatINR(p.emi)}` : "", c.due ? `Card due ${formatINR(c.due)}` : "", c.loan ? `Loans ${formatINR(c.loan)}` : ""].filter(Boolean).join(" · ");
-      if (p.short >= 1) return { amt: `${formatINR(p.short)} short`, why: "No money for this now. Earn more first.", facts };
+      if (p.short >= 1) return { amt: `Need ${formatINR(p.short)}`, why: "No money for this now. Earn more first.", facts };
       if (!b) return { noBudget: true, amt: "No budget", why: `You have not set a budget for ${name}.`, facts };
       if (b.left <= 0) return { amt: "Budget finished", why: `${name} is done for this month.`, facts };
       if (amount > b.left) return { amt: `Only ${formatINR(b.left)} left`, why: `This is more than the ${name} budget.`, facts };
@@ -5679,7 +5773,7 @@
     function renderIncomeList() {
       renderIncomeSources();
       const p = planFor(currentMonth);
-      document.getElementById("incomePlan").innerHTML = `<div class="pr-row"><div><span>Expenses</span></div><b>${formatINR(p.spent)}</b></div>${p.kept ? `<div class="pr-row"><div><span>Kept for bills, card, savings</span></div><b>${formatINR(p.kept)}</b></div>` : ""}<div class="pr-row"><div><span>${p.open < 0 ? "Short" : "Left for needs"}</span></div><b class="${p.open < 0 ? "text-danger" : "text-success"}">${formatINR(Math.abs(p.open))}</b></div>${p.now && p.income ? stepsHtml(p) : ""}`;
+      document.getElementById("incomePlan").innerHTML = `<div class="pr-row"><div><span>Expenses</span></div><b>${formatINR(p.spent)}</b></div>${p.kept ? `<div class="pr-row"><div><span>Kept for bills, card, savings</span></div><b>${formatINR(p.kept)}</b></div>` : ""}<div class="pr-row"><div><span>${p.open < 0 ? (p.now ? "Need" : "Overspent") : "Left for needs"}</span></div><b class="${p.open < 0 ? "text-danger" : "text-success"}">${formatINR(Math.abs(p.open))}</b></div>${p.now && p.income ? stepsHtml(p) : ""}`;
       const list = getMonthIncome().slice().sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
       const total = list.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       document.getElementById("incListTitle").textContent = `${formatMonthTitle(currentMonth)} income`;
@@ -6163,7 +6257,7 @@
       paintTheme();
     }
 
-    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal"].forEach(modalId => {
+    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal", "billsModal"].forEach(modalId => {
       document.getElementById(modalId).addEventListener("click", (e) => {
         if (e.target.id === modalId) e.target.classList.remove("open");
       });
