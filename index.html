@@ -1172,6 +1172,10 @@
     .ov .ln.res b.bad { color: #ff7070; }
     #ovBillsRow small { display: block; font-size: .8rem; opacity: .75; line-height: 1.4; margin-top: 2px; }
     #ovBillsRow small:empty { display: none; }
+    .buy-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .buy-in { flex: 1; min-height: 54px; padding: 0 18px; border: 2px solid var(--primary); border-radius: 16px; background: var(--surface); color: var(--muted); font: inherit; font-size: 1.05rem; text-align: left; cursor: pointer; }
+    .buy-mic { flex: none; width: 54px; height: 54px; border: 0; border-radius: 16px; background: var(--primary); color: var(--on-primary); cursor: pointer; }
+    .buy-mic svg { width: 26px; height: 26px; }
     .stop-box { text-align: center; max-width: 420px; }
     .stop-box .q { font-size: 1.5rem; font-weight: 800; color: var(--danger); }
     .stop-box .a { font-size: 1.9rem; font-weight: 800; line-height: 1.25; margin-top: 4px; }
@@ -1339,6 +1343,10 @@
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="view active">
       <div class="dash-side">
+      <div class="buy-bar">
+        <button type="button" class="buy-in" onclick="openAddModal()">What are you buying?</button>
+        <button type="button" class="buy-mic" id="buyMic" onclick="speakItem()" aria-label="Speak the item" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </div>
       <div class="card hero-card ov">
         <div class="mo" id="ovMonthName"></div>
         <div class="ln"><span>Income</span><b id="ovIncome">₹0</b></div>
@@ -1687,7 +1695,7 @@
       <form id="txForm" onsubmit="saveTransaction(event)">
         <input type="hidden" id="txId" />
         <div class="form-group">
-          <label>What did you buy?</label>
+          <label for="txNote">What are you buying?</label>
           <input type="text" id="txNote" placeholder="e.g., paneer 100" autocomplete="off" oninput="onTxNoteInput()" />
         </div>
         <div class="grid-2">
@@ -2136,6 +2144,12 @@
       household: ["Household & One-Time Purchases", "Home & One-Time"],
       non_essential: ["Non-Essential & Lifestyle", "Lifestyle"]
     };
+    // Added once (Dec 2026), unless a category like it is already there. If deleted later, it stays deleted.
+    const ADDED_CATS = {
+      medicine: { sectionId: "household", name: "Medicine & Doctor", like: /medic|doctor|pharma|health|दवा/i },
+      study: { sectionId: "investments", name: "Books & Study", like: /\bbooks?\b|stationer|study material|किताब/i }
+    };
+    function addedCat(id) { return state.categories.find(c => c.id === id) || state.categories.find(c => ADDED_CATS[id].like.test(c.name)); }
     // Runs only when this device and the cloud are equal, so an older copy can never undo a newer name
     function applyShortNames() {
       let n = 0;
@@ -2148,6 +2162,16 @@
       // Tea is ₹10 now: the first ₹20 tile is changed once, an amount set by hand stays
       const tea = state.watchTiles.find(t => t.id === "wt_tea");
       if (tea && !tea.teaTen) { if (Number(tea.amount) === 20) { tea.amount = 10; n++; } tea.teaTen = 1; }
+      const first = state.sections[0];
+      if (first && !first.moreCats) {
+        Object.keys(ADDED_CATS).forEach(id => {
+          const c = ADDED_CATS[id];
+          if (addedCat(id) || !state.sections.some(x => x.id === c.sectionId)) return;
+          state.categories.push({ id, sectionId: c.sectionId, name: c.name, sub: "", budget: 0 });
+          n++;
+        });
+        first.moreCats = 1;
+      }
       if (n) { persistState(true); renderAll(); }
     }
 
@@ -4719,8 +4743,43 @@
 
       resetTxAuto();
       document.getElementById("txModal").classList.add("open");
-      setTimeout(() => document.getElementById(txAuto.manual ? "txAmount" : "txNote").focus(), 100);
+      document.getElementById("txNote").focus();   // inside the tap itself, so the phone opens the keyboard
+      setTimeout(() => { if (!listening) document.getElementById(txAuto.manual ? "txAmount" : "txNote").focus(); }, 100);
     }
+
+    // Speak the item: "Gillette blade 365" fills the name, the category and the amount
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let listening = null;
+    function speakItem() {
+      if (listening) return;
+      const rec = new Speech(), note = document.getElementById("txNote"), hint = note.placeholder;
+      let heard = false;
+      listening = rec;
+      openAddModal();
+      note.blur();
+      note.placeholder = "Listening… say the item and the price";
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      rec.onresult = e => {
+        if (!document.getElementById("txModal").classList.contains("open")) return;
+        heard = true;
+        note.value = e.results[0][0].transcript.trim().replace(/[.।]$/, "");
+        onTxNoteInput();
+      };
+      const end = msg => {
+        if (listening !== rec) return;
+        listening = null;
+        note.placeholder = hint;
+        if (!document.getElementById("txModal").classList.contains("open")) return;
+        if (msg) showToast(msg, 3500);
+        document.getElementById(heard && !document.getElementById("txAmount").value ? "txAmount" : "txNote").focus();
+        if (heard && document.getElementById("txAmount").value && document.getElementById("txCategory").value) document.activeElement.blur();
+      };
+      rec.onerror = e => end(e.error === "not-allowed" || e.error === "service-not-allowed" ? "The mic is blocked. Use the mic on the keyboard." : "Not heard. Type it, or use the mic on the keyboard.");
+      rec.onend = () => end("");
+      try { rec.start(); } catch (err) { end("Use the mic on the keyboard."); }
+    }
+    if (Speech) document.getElementById("buyMic").style.display = "";
 
     function openModalWithPreset(sectionId, categoryId, note, amount) {
       openAddModal();
@@ -4750,6 +4809,7 @@
     }
 
     function closeModal() {
+      if (listening) { try { listening.abort(); } catch (e) {} }
       document.getElementById("txModal").classList.remove("open");
     }
 
@@ -4787,36 +4847,38 @@
     // Order: same item bought before > words learned from old entries > your category names > common words
     // =========================================================================
     const ITEM_WORDS = {
-      protein: "egg eggs anda ande chicken murga fish machli machhli mutton keema soya soyabean tofu prawn अंडा अंडे चिकन मछली मटन सोया",
-      dairy: "paneer milk doodh dudh curd dahi butter makkhan ghee cheese lassi chaach yogurt khoya पनीर दूध दही मक्खन घी छाछ लस्सी",
-      vegetables: "vegetable vegetables sabji sabzi aloo potato pyaz pyaaz onion tamatar tomato gobhi gobi lauki parwal bhindi baingan palak matar peas mushroom karela kaddu mirch ginger garlic coriander pea sem adrak lehsun dhaniya beans सब्जी सब्ज़ी आलू प्याज प्याज़ टमाटर गोभी लौकी परवल भिंडी बैंगन पालक मटर मशरूम करेला मिर्च अदरक लहसुन धनिया",
-      fruits_salad: "fruit fruits phal salad kela banana seb apple santra orange papita papaya amrud guava angoor grapes anar mango aam kheera cucumber nimbu lemon gajar carrot mooli chukandar beetroot amla फल सलाद केला सेब संतरा पपीता अमरूद अंगूर अनार आम खीरा नींबू गाजर मूली चुकंदर आंवला",
-      spices: "masala masale spice spices haldi jeera hing oregano namak salt मसाला मसाले हल्दी जीरा हींग नमक",
-      staples: "atta aata flour chawal rice dal daal oil tel sugar cheeni chini besan maida poha suji rajma chana chhole ration grocery kirana आटा चावल दाल तेल चीनी बेसन मैदा पोहा सूजी राजमा चना राशन किराना",
-      dry_fruits: "badam almond almonds kaju cashew akhrot walnut kishmish raisin khajur dates peanut peanuts moongfali makhana seeds pista बादाम काजू अखरोट किशमिश खजूर मूंगफली मखाना पिस्ता",
-      personal_care: "soap sabun shampoo toothpaste brush facewash serum moisturizer sunscreen haircut hair shave trimming salon perfume deodorant handwash phenyl harpic cleaning साबुन शैम्पू बाल नाई सैलून",
-      fitness: "gym whey creatine supplement supplements multivitamin vitamin protein-powder dumbbell yoga जिम",
-      ro_water: "ro ro-water water-can bisleri-can jar पानी-जार",
+      protein: "egg eggs anda ande chicken murga fish machli machhli mutton keema soya soyabean tofu prawn अंडा अंडे चिकन मछली मटन सोया omelette boiled-egg egg-tray machhi rohu katla sprouts soya-chunks soyachunk ऑमलेट सोयाबीन झींगा कीमा",
+      dairy: "paneer milk doodh dudh curd dahi butter makkhan ghee cheese lassi chaach yogurt khoya पनीर दूध दही मक्खन घी छाछ लस्सी amul paneer-packet milk-packet malai cream-milk mattha mawa rabri rabari raita shrikhand buttermilk दूध-पैकेट मलाई रबड़ी खोया मट्ठा चीज़",
+      vegetables: "vegetable vegetables sabji sabzi aloo potato pyaz pyaaz onion tamatar tomato gobhi gobi lauki parwal bhindi baingan palak matar peas mushroom karela kaddu mirch ginger garlic coriander pea sem adrak lehsun dhaniya beans सब्जी सब्ज़ी आलू प्याज प्याज़ टमाटर गोभी लौकी परवल भिंडी बैंगन पालक मटर मशरूम करेला मिर्च अदरक लहसुन धनिया cabbage cauliflower brinjal okra ladyfinger spinach pumpkin capsicum shimla-mirch radish methi bathua sarson-saag saag arbi kathal jackfruit nenua torai tinda chaulai pudina mint sweet-corn corn bhutta broccoli spring-onion turnip shalgam शिमला-मिर्च मेथी साग बथुआ अरबी कटहल नेनुआ तोरई पुदीना भुट्टा कद्दू पत्तागोभी फूलगोभी सेम शलजम",
+      fruits_salad: "fruit fruits phal salad kela banana seb apple santra orange papita papaya amrud guava angoor grapes anar mango aam kheera cucumber nimbu lemon gajar carrot mooli chukandar beetroot amla फल सलाद केला सेब संतरा पपीता अमरूद अंगूर अनार आम खीरा नींबू गाजर मूली चुकंदर आंवला pomegranate mosambi mausambi kinnow pineapple ananas strawberry kiwi litchi lychee jamun ber sitafal sharifa watermelon tarbuj tarbooz kharbuja muskmelon avocado pear nashpati peach coconut nariyal blueberry अनानास तरबूज खरबूजा लीची जामुन मौसमी नाशपाती कीवी नारियल गन्ना चकुंदर बेर",
+      spices: "masala masale spice spices haldi jeera hing oregano namak salt मसाला मसाले हल्दी जीरा हींग नमक elaichi cardamom laung clove dalchini cinnamon kali-mirch black-pepper saunf ajwain tejpatta garam-masala chilli-powder dhaniya-powder turmeric kasuri-methi sendha-namak इलायची लौंग दालचीनी अजवाइन सौंफ तेजपत्ता गरम-मसाला अजवायन",
+      staples: "atta aata flour chawal rice dal daal oil tel sugar cheeni chini besan maida poha suji rajma chana chhole ration grocery kirana आटा चावल दाल तेल चीनी बेसन मैदा पोहा सूजी राजमा चना राशन किराना wheat gehun moong masoor arhar toor urad lentil lentils pulses kabuli kala-chana sattu dalia oats bread pav rusk cornflakes muesli honey shahad jaggery gud gur vinegar sirka ketchup sauce jam pasta macaroni vermicelli sewai sabudana mustard-oil refined papad achar pickle peanut-butter blinkit zepto instamart bigbasket गेहूं मूंग मसूर अरहर उड़द सत्तू दलिया ओट्स ब्रेड शहद गुड़ अचार पापड़ साबूदाना सेवई सरसों-तेल मैगी-मसाला सॉस",
+      dry_fruits: "badam almond almonds kaju cashew akhrot walnut kishmish raisin khajur dates peanut peanuts moongfali makhana seeds pista बादाम काजू अखरोट किशमिश खजूर मूंगफली मखाना पिस्ता dryfruit dryfruits dry-fruit dry-fruits anjeer fig chia chia-seeds flax flaxseed alsi pumpkin-seeds sunflower-seeds til chironji chilgoza अंजीर अलसी तिल चिया मुनक्का",
+      personal_care: "soap sabun shampoo toothpaste brush facewash serum moisturizer sunscreen haircut hair shave trimming salon perfume deodorant handwash phenyl harpic cleaning साबुन शैम्पू बाल नाई सैलून blade blades razor razors gillette trimmer aftershave shaving-cream shaving-foam beard conditioner hair-oil hair-gel hair-colour hair-color hair-wax mehndi comb lotion body-lotion cream cold-cream vaseline nivea dove dettol lifebuoy savlon colgate sensodyne pepsodent toothbrush tooth-brush tooth-paste mouthwash floss face-wash facemask lip-balm deo talc powder nail-cutter cotton earbud-swab tissue tissues wipes sanitizer bodywash body-wash loofah spa massage barber parlour parlor surf surf-excel vim lizol colin toilet-cleaner floor-cleaner dish-wash dishwash scrubber jhadu broom pocha mop odonil room-freshener all-out good-knight mortein mosquito garbage-bag dustbin ब्लेड रेज़र रेजर उस्तरा जिलेट क्रीम लोशन कंघी टूथपेस्ट टूथब्रश ब्रश फेसवॉश पाउडर तौलिया-साबुन झाड़ू पोछा फिनाइल हार्पिक डेटॉल सैनिटाइज़र मेहंदी हजामत दाढ़ी कटिंग",
+      fitness: "gym whey creatine supplement supplements multivitamin vitamin protein-powder dumbbell yoga जिम protein-shake protein-bar bcaa omega fish-oil preworkout pre-workout gym-fee treadmill skipping-rope yoga-mat gym-gloves shaker zumba badminton cricket football swimming व्हे क्रिएटिन प्रोटीन-पाउडर जिम-फीस",
+      ro_water: "ro ro-water water-can bisleri-can jar पानी-जार 20l-water water-jar aquaguard ro-filter water-filter पानी-कैन",
       emi_general: "emi loan ईएमआई लोन",
-      subscriptions_general: "hindu newspaper akhbar epaper magazine claude chatgpt gemini perplexity canva notion icloud google-one अखबार अख़बार",
-      subscriptions_fun: "youtube you-tube netflix prime hotstar jiohotstar sonyliv zee spotify gaana jiosaavn यूट्यूब नेटफ्लिक्स",
+      subscriptions_general: "hindu newspaper akhbar epaper magazine claude chatgpt gemini perplexity canva notion icloud google-one अखबार अख़बार adobe microsoft office dropbox linkedin medium grammarly domain hosting icloud-storage google-storage samsung-care",
+      subscriptions_fun: "youtube you-tube netflix prime hotstar jiohotstar sonyliv zee spotify gaana jiosaavn यूट्यूब नेटफ्लिक्स youtube-premium amazon-prime disney hoichoi mxplayer jiocinema apple-music apple-tv xbox playstation game games",
       ypt_app: "", alarmy_app: "",
       rent: "rent kiraya room-rent किराया",
-      telecom: "recharge wifi broadband internet sim data-pack रिचार्ज वाईफाई",
-      electricity: "electricity bijli light-bill bijli-bill current-bill बिजली",
-      clothing: "shirt tshirt jeans pant trouser kurta jacket sweater hoodie shoes sandal slipper chappal socks kapda kapde clothes laundry dryclean iron tailor detergent कपड़ा कपड़े जूते चप्पल जैकेट स्वेटर धुलाई",
-      tech_acc: "charger cable earphone earphones headphone headphones earbuds neckband powerbank mouse keyboard adapter cover tempered चार्जर केबल ईयरफोन",
-      eyewear: "chashma spectacles glasses lens sunglasses चश्मा",
-      home_repairs: "electrician plumber repair bulb fan tap paint carpenter मरम्मत बल्ब पंखा",
-      friend_social: "friend friends dost gift party birthday outing movie treat girlfriend khilaya khilaya खिलाया wedding shaadi donation दोस्त गिफ्ट पार्टी जन्मदिन घूमना शादी",
-      financial_fees: "interest intrest charge charges fee fees penalty late-fee ब्याज",
-      travel: "petrol diesel fuel auto rickshaw toto cab taxi uber ola rapido bus train metro ticket parking toll flight पेट्रोल ऑटो रिक्शा बस ट्रेन टिकट पार्किंग",
-      outside_food: "biryani pizza burger momo momos dosa samosa chaat golgappa restaurant dhaba hotel sweet rasgulla zomato swiggy dinner lunch thali noodles roll sweets mithai icecream बिरयानी पिज्जा समोसा चाट डोसा मोमो ढाबा मिठाई खाना",
-      tea_breaks: "tea chai coffee चाय कॉफी",
-      convenience: "tip tips chips biscuit namkeen snacks water bottle cold-drink coldrink juice paan टिप बिस्कुट नमकीन पानी जूस पान"
+      telecom: "recharge wifi broadband internet sim data-pack रिचार्ज वाईफाई jio airtel vi bsnl postpaid prepaid data-recharge mobile-recharge jiofiber wi-fi dth tatasky dish-tv जियो एयरटेल इंटरनेट डेटा",
+      electricity: "electricity bijli light-bill bijli-bill current-bill बिजली electric-bill electricity-bill gas cylinder lpg gas-cylinder indane गैस सिलेंडर बिजली-बिल",
+      clothing: "shirt tshirt jeans pant trouser kurta jacket sweater hoodie shoes sandal slipper chappal socks kapda kapde clothes laundry dryclean iron tailor detergent कपड़ा कपड़े जूते चप्पल जैकेट स्वेटर धुलाई tshirts t-shirt shirts trousers lower track-pant shorts underwear innerwear vest banian belt cap hat gloves muffler scarf blazer suit saree blanket kambal bedsheet pillow towel tauliya boots sneakers shoe-polish press dry-clean stitching silai myntra ajio wallet purse bag backpack शर्ट पैंट कुर्ता जींस मोज़े मोजे टोपी बेल्ट दस्ताने कंबल चादर तकिया तौलिया सिलाई प्रेस",
+      tech_acc: "charger cable earphone earphones headphone headphones earbuds neckband powerbank mouse keyboard adapter cover tempered चार्जर केबल ईयरफोन cables usb type-c data-cable pendrive pen-drive hard-disk ssd memory-card sd-card screen-guard tempered-glass phone-cover mobile-cover back-cover stylus s-pen speaker smartwatch watch-strap strap webcam tripod battery cell laptop phone mobile ipad printer ink cartridge router extension-board चार्जिंग हेडफोन कवर माउस कीबोर्ड पेन-ड्राइव बैटरी",
+      eyewear: "chashma spectacles glasses lens sunglasses चश्मा specs goggles contact-lens lens-solution lenskart eye-test नज़र-चश्मा",
+      home_repairs: "electrician plumber repair bulb fan tap paint carpenter मरम्मत बल्ब पंखा mechanic painter light tubelight led wire switch socket plug lock key keys chabi screw nails hammer drill bucket balti mug utensil utensils bartan cooker pan tawa plate glass spoon knife container tiffin flask gas-stove hanger curtain mat doormat furniture chair table shelf matchbox candle agarbatti incense puja pooja diya geyser cooler servicing बाल्टी बर्तन कुकर ताला चाबी अगरबत्ती पूजा मोमबत्ती मिस्त्री प्लंबर",
+      friend_social: "friend friends dost gift party birthday outing movie treat girlfriend khilaya khilaya खिलाया wedding shaadi donation दोस्त गिफ्ट पार्टी जन्मदिन घूमना शादी date anniversary cake picnic trip tour bouquet flowers flower beer alcohol wine club cinema pvr bowling daan chanda temple mandir prasad केक फूल दान चंदा मंदिर प्रसाद सिनेमा फिल्म",
+      financial_fees: "interest intrest charge charges fee fees penalty late-fee ब्याज gst atm-fee bank-charge bank-charges annual-fee processing-fee challan fine tax जुर्माना चालान टैक्स",
+      travel: "petrol diesel fuel auto rickshaw toto cab taxi uber ola rapido bus train metro ticket parking toll flight पेट्रोल ऑटो रिक्शा बस ट्रेन टिकट पार्किंग e-rickshaw erickshaw tempo cng ev-charging irctc airport boat ferry namma-yatri indrive fastag puncture bike-service car-wash servicing-bike किराया-ऑटो डीजल मेट्रो टैक्सी टोटो हवाई-जहाज नाव टोल",
+      outside_food: "biryani pizza burger momo momos dosa samosa chaat golgappa restaurant dhaba hotel sweet rasgulla zomato swiggy dinner lunch thali noodles roll sweets mithai icecream बिरयानी पिज्जा समोसा चाट डोसा मोमो ढाबा मिठाई खाना breakfast nashta kachori jalebi litti litti-chokha poori puri idli vada uttapam paratha roti naan kabab kebab tikka shawarma sandwich chowmein manchurian fries kfc mcdonalds dominos subway pani-puri tikki chaap bread-pakora pakora pakoda bhature ice-cream kulfi gulab-jamun barfi laddu laddoo peda malaiyo mess tiffin-service canteen lassi-shop butter-chicken paneer-tikka egg-roll egg-curry मैगी कचौड़ी जलेबी लिट्टी पूड़ी इडली पराठा रोटी सैंडविच चाउमीन पकौड़ी पकौड़ा कुल्फी आइसक्रीम लड्डू बर्फी रसगुल्ला गुलाब-जामुन नाश्ता गोलगप्पा मोमोज छोला-भटूरा",
+      tea_breaks: "tea chai coffee चाय कॉफी green-tea black-tea black-coffee cappuccino latte nescafe bru teabag tea-bags cafe कॉफ़ी चाय-पत्ती",
+      convenience: "tip tips chips biscuit namkeen snacks water bottle cold-drink coldrink juice paan टिप बिस्कुट नमकीन पानी जूस पान chocolate chocolates toffee candy cadbury maggi kurkure lays popcorn cookies cookie bisleri mineral-water coke pepsi sprite thums-up frooti maaza soda red-bull sting energy-drink milkshake milk-shake shake sugarcane ganne-ka-juice nariyal-pani coconut-water cigarette gutkha supari mouth-freshener chewing-gum चॉकलेट टॉफी चिप्स कोल्ड-ड्रिंक सोडा बिस्किट गन्ने-का-जूस नारियल-पानी कुरकुरे",
+      medicine: "medicine medicines dawa dawai davai medical pharmacy chemist tablet tablets capsule syrup ointment bandage band-aid doctor dentist hospital clinic checkup check-up test blood-test xray x-ray ultrasound injection vaccine consultation crocin dolo paracetamol cetirizine antacid eno ors volini moov vicks minoxidil dermatologist 1mg pharmeasy apollo-pharmacy दवा दवाई डॉक्टर अस्पताल क्लिनिक टैबलेट कैप्सूल सिरप जांच पट्टी मरहम इंजेक्शन",
+      study: "book books kitab notebook copy register pen pens pencil eraser sharpener highlighter marker stapler geometry stationery stationary photocopy xerox printout print-out print lamination folder a4-paper course udemy coaching tuition-fee exam exam-fee exam-form form-fee test-series library whiteboard chalk किताब किताबें कॉपी पेन पेंसिल फोटोकॉपी जिल्द स्टेशनरी कोर्स परीक्षा रजिस्टर"
     };
     // A finished dish says more than its ingredient: "chicken biryani" is outside food
-    const STRONG_WORDS = new Set("khilaya खिलाया biryani pizza burger momo momos dosa samosa chaat restaurant dhaba zomato swiggy thali noodles roll emi loan recharge rent kiraya gift bijli बिरयानी पिज्जा समोसा चाट गिफ्ट किराया बिजली".split(" "));
+    const STRONG_WORDS = new Set("doctor डॉक्टर whey khilaya खिलाया biryani pizza burger momo momos dosa samosa chaat restaurant dhaba zomato swiggy thali noodles roll emi loan recharge rent kiraya gift bijli बिरयानी पिज्जा समोसा चाट गिफ्ट किराया बिजली".split(" "));
     const SKIP_WORDS = new Set("the and for with from new old total baseline incl nov dec jan feb mar apr may jun jul aug sep oct monthly month bill app misc etc home one time ka ki ke se me liya liye kharida wala wali aur rupees rupee rs का की के से में लिया और रुपये".split(" "));
     // These words fit several categories every time, so an old entry must not decide alone
     const ASK_WORDS = new Set(["emi", "loan", "interest", "subscription", "ईएमआई", "लोन"]);
@@ -4832,6 +4894,15 @@
       if (a === b) return true;
       const [s, l] = a.length < b.length ? [a, b] : [b, a];
       return s.length >= 3 && (l === s + "s" || l === s + "es");
+    }
+
+    // One wrong, missing or extra letter: "gillete" for "gillette"
+    function nearWord(a, b) {
+      if (a[0] !== b[0] || Math.abs(a.length - b.length) > 1 || a === b) return false;
+      let i = 0, x = a.length - 1, y = b.length - 1;
+      while (i < a.length && a[i] === b[i]) i++;
+      while (x >= i && y >= i && a[x] === b[y]) { x--; y--; }
+      return x - i < 1 && y - i < 1;
     }
 
     // Returns categories ranked by score: [{cat, score}]
@@ -4850,7 +4921,7 @@
       if (!words.length) return [];
       const cats = new Map(state.categories.filter(c => state.sections.some(s => s.id === c.sectionId)).map(c => [c.id, c]));
       const score = {};
-      const add = (id, n) => { if (SUB_KINDS[id]) id = (subCategoryFor(id) || {}).id; if (cats.has(id)) score[id] = (score[id] || 0) + n; };
+      const add = (id, n) => { if (SUB_KINDS[id]) id = (subCategoryFor(id) || {}).id; else if (ADDED_CATS[id]) id = (addedCat(id) || {}).id; if (cats.has(id)) score[id] = (score[id] || 0) + n; };
       const plain = x => String(x || "").toLowerCase().replace(/\s+/g, " ").trim();
       const key = plain(text);
       const vague = words.every(w => ASK_WORDS.has(w));
@@ -4877,6 +4948,9 @@
         const nw = itemWords(c.name);
         if (words.length > 1 && words.every(w => nw.some(x => sameWord(x, w)))) add(c.id, 6);
       });
+      if (!Object.keys(score).length) {
+        words.filter(w => w.length >= 5).forEach(w => new Set(Object.keys(wordToCat).filter(k => k.length >= 5 && nearWord(k, w)).flatMap(k => wordToCat[k])).forEach(id => add(id, 3)));
+      }
       return Object.entries(score).map(([id, sc]) => ({ cat: cats.get(id), score: sc })).sort((a, b) => b.score - a.score);
     }
 
@@ -5192,6 +5266,11 @@
         return;
       }
       stopPassed = false;
+      if (note && txAuto.manual) {
+        const k = keptChoices();
+        k[note.toLowerCase() + "|" + categoryId] = 1;
+        try { localStorage.setItem(KEEP_KEY, JSON.stringify(k)); } catch (err) {}
+      }
       const extra = txFeel && asksFeel(sectionId) ? { feel: txFeel } : {};
       if (id) {
         const idx = state.transactions.findIndex(t => t.id === id);
