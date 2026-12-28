@@ -773,7 +773,17 @@
       background: #450a0a; color: #fca5a5; font-size: calc(4.6 * var(--u)); font-weight: 800;
     }
     #watchShell .w-del-btn.confirm { background: #dc2626; color: #fff; padding: 0 calc(3 * var(--u)); }
-    .w-status { text-align: center; color: #94a3b8; font-size: calc(3.7 * var(--u)); margin-top: calc(3 * var(--u)); }
+    .w-status { text-align: center; color: #fbbf24; font-size: calc(5 * var(--u)); font-weight: 700; margin-top: calc(3 * var(--u)); }
+    .w-status.synced { color: #4ade80; }
+    .w-status.error { color: #f87171; }
+    .w-head .dot.synced { background: #4ade80; }
+    #watchStop .q { font-size: calc(7 * var(--u)); font-weight: 800; color: #f87171; line-height: 1.2; }
+    #watchStop .a { font-size: calc(10 * var(--u)); font-weight: 800; line-height: 1.25; }
+    #watchStop .t { font-size: calc(5 * var(--u)); font-weight: 600; color: #e2e8f0; line-height: 1.3; max-width: calc(66 * var(--u)); margin: 0 auto calc(2 * var(--u)); }
+    #watchStop .a { color: #f87171; }
+    #watchStop .f { font-size: calc(4.4 * var(--u)); color: #94a3b8; margin-bottom: calc(3 * var(--u)); line-height: 1.3; }
+    #watchStop .f:empty { display: none; }
+    #watchStop .in { width: calc(100 * var(--u)); min-height: 100vh; margin: 0 auto; padding: calc(8 * var(--u)) calc(13 * var(--u)); display: flex; flex-direction: column; justify-content: center; text-align: center; }
 
     /* Full-screen sheets: category picker and number pad */
     .w-sheet { position: fixed; inset: 0; z-index: 250; background: #000; color: #fff; overflow-y: auto; }
@@ -1067,7 +1077,8 @@
     .ov .mo { font-size: .86rem; font-weight: 700; color: #a9c4c6; margin-bottom: 6px; }
     .ov .ln { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; font-size: 1rem; }
     .ov .ln span { color: #d6e6e7; }
-    .ov .ln b { font-size: 1.15rem; }
+    .ov .ln b { font-size: 1.15rem; flex: none; }
+    .ov .ln em { font-style: normal; }
     .ov .ln.res { border-top: 1px solid rgba(255,255,255,.2); margin-top: 6px; padding-top: 10px; }
     .ov .ln.res span { font-weight: 700; color: #fff; }
     .ov .ln.res b { font-size: 1.9rem; line-height: 1.15; color: #5eead4; }
@@ -1088,6 +1099,55 @@
     .pr-row small, #weekCard .pr-row small { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); line-height: 1.35; margin-top: 2px; }
     .pr-row b { flex: none; text-align: right; }
     .pr-row .mini-btn { flex: none; }
+    .pr-all > summary { border-top: 0; padding: 4px 0; font-size: 1rem; }
+    .pr-all > summary span { float: right; font-size: .84rem; color: var(--muted); }
+    .pr-all > summary + .pr-row { border-top: 0; }
+    #watchShell #wRecentWrap, #watchShell .w-week, #watchShell #wWeek { display: none !important; }
+    #cardDueCard { margin-bottom: 14px; }
+    .cd-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 600; }
+    .cd-top b { font-size: 1.3rem; }
+    .cd-bar { height: 8px; border-radius: 9px; background: var(--border); overflow: hidden; margin: 10px 0 6px; }
+    .cd-bar i { display: block; height: 100%; background: var(--success); }
+    #cardDueCard small { color: var(--muted); font-size: .84rem; }
+    #cardDueCard small button { border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; padding: 6px 0; cursor: pointer; }
+    .cd-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .cd-btns .mini-btn { flex: 1; min-height: 42px; font-size: .9rem; }
+    .pay-kind { display: grid; grid-template-columns: 1fr 1.5fr; gap: 4px; padding: 4px; border-radius: 13px; background: var(--border); margin-bottom: 14px; }
+    .pay-kind button { min-height: 42px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .pay-kind button.on { background: var(--surface); box-shadow: var(--shadow); }
+    .cd-first { margin-top: 8px; font-size: .88rem; }
+    .cd-top.loan { margin-top: 12px; }
+    .cd-top.loan b { font-size: 1.1rem; }
+    .pay-cards { display: grid; gap: 8px; margin-bottom: 14px; }
+    .pay-cards button { display: flex; justify-content: space-between; gap: 10px; min-height: 48px; align-items: center; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+    .pay-cards button.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .w-head .l3 { white-space: nowrap; font-size: calc(3.8 * var(--u)); color: #fca5a5; }
+    .w-head .l3:empty { display: none; }
+    .w-head.has-card { height: calc(19 * var(--u)); }
+    .cc-face { background: linear-gradient(135deg, #0f172a 0%, #115e59 100%); color: #fff; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+    .cc-face span { display: block; font-size: .86rem; opacity: .8; }
+    .cc-face b { display: block; font-size: 2.1rem; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .cc-face small { font-size: .84rem; opacity: .8; }
+    .cc-face small:empty { display: none; }
+    .cc-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .cc-dot { flex: none; width: 26px; height: 18px; border-radius: 4px; }
+    .cc-row input { min-width: 0; min-height: 44px; }
+    .cc-row .cc-name { flex: 1 1 0; border-color: transparent; background: transparent; padding-left: 4px; font-weight: 600; }
+    .cc-row .cc-name:focus { border-color: var(--primary); }
+    .cc-row .cc-due { flex: 0 0 112px; width: 112px; text-align: right; font-weight: 700; }
+    .cc-row button { flex: none; width: 36px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; }
+    .cc-dot.loan { border-radius: 50%; width: 18px; margin: 0 4px; }
+    .cc-add { display: block; margin: 8px 0 0; }
+    .cc-tip { font-size: .84rem; color: var(--muted); margin: 6px 0 14px; }
+    .stop-box { text-align: center; max-width: 420px; }
+    .stop-box .q { font-size: 1.5rem; font-weight: 800; color: var(--danger); }
+    .stop-box .a { font-size: 1.9rem; font-weight: 800; line-height: 1.25; margin-top: 4px; }
+    .stop-box .a { color: var(--danger); }
+    .stop-box p.f { margin-top: -10px; font-size: .86rem; color: var(--muted); }
+    .stop-box p.f:empty { display: none; }
+    .stop-box p:not(.f) { margin: 6px 0 18px; font-size: 1rem; }
+    .stop-box .btn { width: 100%; min-height: 48px; margin-top: 8px; }
+    .tx-first { font-size: .86rem; color: var(--muted); margin: 0 0 10px; }
     .tx-think { font-size: .86rem; font-weight: 600; color: var(--danger); margin: 0 0 12px; }
     .tx-think:empty { display: none; }
     .mm-note { font-size: .92rem; font-weight: 600; margin: 4px 0 10px; }
@@ -1140,11 +1200,12 @@
     <div class="w-head" onclick="forcePullCloud()">
       <div class="l1"><span class="dot" id="wSyncDot"></span><span id="wTodaySpent">Today left ₹0</span></div>
       <div class="l2" id="wCoreLeft">Left ₹0</div>
+      <div class="l3" id="wCardDue"></div>
     </div>
     <div id="watchTileGrid"></div>
 
     <div class="w-body">
-      <div class="w-hint" id="wHint">Hold a tile to type a different amount</div>
+      <div class="w-hint" id="wHint">Enter it here first, then pay</div>
       <div id="wRepeat"></div>
       <div id="wWishReady"></div>
       <div id="wDueList"></div>
@@ -1152,10 +1213,11 @@
         <div class="w-label">Recently used</div>
         <div id="wRecentChips"></div>
       </div>
+      <div class="w-label w-week">Last 7 days</div>
+      <div class="w-hint" id="wWeek"></div>
       <div class="w-label">Today's entries</div>
       <div id="wTodayList"></div>
       <div style="height:16px;"></div>
-      <div class="w-hint" id="wWeek"></div>
       <button class="w-pill mid wish" onclick="openWatchPicker(true)">🛑 Want to buy? Wait 1 day</button>
       <button class="w-pill mid" onclick="forcePullCloud()">🔄 Refresh</button>
       <button class="w-pill mid" onclick="toggleWatchMode(false)">📱 Full App</button>
@@ -1198,6 +1260,16 @@
     </div>
   </div>
 
+  <!-- Watch: stop before an unnecessary expense while more is spent than earned -->
+  <div class="w-sheet" id="watchStop"><div class="in">
+    <div class="q">🛑 STOP</div>
+    <div class="a" id="wsAmt"></div>
+    <div class="t" id="wsWhy"></div>
+    <div class="f" id="wsFacts"></div>
+    <button class="w-pill mid good" onclick="closeWatchSheets()">👍 Skip it</button>
+    <button class="w-pill mid" onclick="watchStopGo()">I really need it</button>
+  </div></div>
+
   <!-- Watch: saved confirmation with Undo -->
   <div id="wDone" onclick="hideWatchDone()">
     <div class="ok" id="wDoneOk">✓ Saved</div>
@@ -1234,15 +1306,17 @@
         <div class="mo" id="ovMonthName"></div>
         <div class="ln"><span>Income</span><b id="ovIncome">₹0</b></div>
         <div class="ln"><span>Expenses</span><b id="ovMonth">₹0</b></div>
+        <div class="ln" id="ovKeptRow"><span>Kept for <em id="ovKeptFor"></em></span><b id="ovKept">₹0</b></div>
         <div class="ln res"><span id="ovTitle">Left</span><b id="ovBig">₹0</b></div>
         <div class="td" id="ovTodayBox">
           <div><span>Spent today</span><b id="ovToday">₹0</b></div>
-          <div><span>Food limit left today</span><b id="ovLeft">₹0</b></div>
+          <div><span>You can spend today</span><b id="ovLeft">₹0</b></div>
         </div>
         <button class="add-inc" onclick="openIncomeModal()">+ Add income</button>
       </div>
       <!-- One clear instruction for this month -->
       <div class="card" id="todoCard"></div>
+      <div class="card" id="cardDueCard"></div>
       <div id="wishReadyBanner"></div>
 
       <div class="summary-grid" id="ovDetails" style="display:none;">
@@ -1607,6 +1681,7 @@
             <option value="Auto-Debit">Auto-Debit / Bank</option>
           </select>
         </div>
+        <div class="tx-first">Enter it first, then pay.</div>
         <div class="tx-think" id="txThink" aria-live="polite"></div>
         <div class="btn-row" style="justify-content: flex-end;">
           <button type="button" class="btn del-btn" id="txDeleteBtn" style="display:none;" onclick="deleteFromForm()">Delete</button>
@@ -1810,6 +1885,55 @@
     </div>
   </div>
 
+  <!-- Stop before saving an unnecessary expense -->
+  <div class="modal-backdrop" id="stopModal">
+    <div class="modal stop-box">
+      <div class="q">🛑 STOP</div>
+      <div class="a" id="stAmt"></div>
+      <p id="stWhy"></p>
+      <p class="f" id="stFacts"></p>
+      <button type="button" class="btn" onclick="stopSkip()">👍 Skip it</button>
+      <button type="button" class="btn secondary" onclick="stopSaveAnyway()">I really need it, save</button>
+      <button type="button" class="link-btn" id="stBudget" onclick="stopSetBudget()">Set a budget for it</button>
+    </div>
+  </div>
+
+  <!-- Credit cards: what is due on each -->
+  <div class="modal-backdrop" id="cardsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Cards and loans</h3>
+        <button type="button" class="icon-btn" onclick="closeCards()" aria-label="Close">✕</button>
+      </div>
+      <div class="cc-face">
+        <span>Total due</span>
+        <b id="ccTotal">₹0</b>
+        <small id="ccNote"></small>
+      </div>
+      <div id="ccRows"></div>
+      <button type="button" class="link-btn cc-add" onclick="ccAdd()">+ Add card</button>
+      <div id="loanRows"></div>
+      <button type="button" class="link-btn cc-add" onclick="ccAdd(true)">+ Add loan</button>
+      <p class="cc-tip">Type the full amount still due. Tap a name to change it. Never type the card number.</p>
+      <button type="button" class="btn" style="width:100%" onclick="saveCards()">Save</button>
+    </div>
+  </div>
+
+  <!-- A payment made to a credit card -->
+  <div class="modal-backdrop" id="cardPayModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Credit card</h3>
+        <button type="button" class="icon-btn" onclick="closePay()" aria-label="Close">✕</button>
+      </div>
+      <div class="pay-kind"><button type="button" id="pkPaid" onclick="setPayKind(false)">I paid</button><button type="button" id="pkInt" onclick="setPayKind(true)">Interest or fee added</button></div>
+      <div class="pay-cards" id="payCards"></div>
+      <div class="form-group"><label for="payAmount" id="payLabel">Amount paid (₹)</label><input type="text" id="payAmount" inputmode="decimal" autocomplete="off" placeholder="0" /></div>
+      <p class="cc-tip" id="payTip"></p>
+      <button type="button" class="btn" style="width:100%" onclick="savePay()">Save</button>
+    </div>
+  </div>
+
   <!-- Income Modal -->
   <div class="modal-backdrop" id="incomeModal">
     <div class="modal">
@@ -1973,6 +2097,9 @@
         if (s.name.trim() === p[0]) { s.name = p[1]; n++; }
         s.shortName = 1;
       });
+      // Tea is ₹10 now: the first ₹20 tile is changed once, an amount set by hand stays
+      const tea = state.watchTiles.find(t => t.id === "wt_tea");
+      if (tea && !tea.teaTen) { if (Number(tea.amount) === 20) { tea.amount = 10; n++; } tea.teaTen = 1; }
       if (n) { persistState(true); renderAll(); }
     }
 
@@ -2018,6 +2145,7 @@
         income: [],
         wishlist: [],
         cardDues: [],
+        aside: [],
         monthBudgets: {},
         watchTiles: defaultWatchTiles()
       };
@@ -2059,6 +2187,7 @@
       if (!Array.isArray(s.income)) s.income = [];
       if (!Array.isArray(s.wishlist)) s.wishlist = [];
       if (!Array.isArray(s.cardDues)) s.cardDues = [];
+      if (!Array.isArray(s.aside)) s.aside = [];
       if (!s.monthBudgets || typeof s.monthBudgets !== "object") s.monthBudgets = {};
       if (!Array.isArray(s.watchTiles)) s.watchTiles = defaultWatchTiles();
       s.reminders.forEach(r => {
@@ -2082,7 +2211,7 @@
     // Every saved change stamps the changed items with a time (_u) and remembers deletions,
     // so two devices that both added entries offline keep BOTH sets of entries.
     // =========================================================================
-    const SYNC_COLLS = ["sections", "categories", "transactions", "income", "reminders", "watchTiles", "wishlist", "cardDues"];
+    const SYNC_COLLS = ["sections", "categories", "transactions", "income", "reminders", "watchTiles", "wishlist", "cardDues", "aside"];
     const NEVER_SYNCED_KEY = "expense_never_synced";
     const PENDING_KEY = "expense_pending_push";
     let lastSnap = null;
@@ -2455,7 +2584,6 @@
     let docRef = null;
     let unsubscribeSnapshot = null;
     let syncTimeout = null;
-    let persistenceAttempted = false;
     let currentFbCfg = null;
     let currentDocId = null;
     const PRIVATE_KEY_MIN_LEN = 30; // Firebase rules only allow document names at least this long
@@ -2608,7 +2736,7 @@
       const wDot = document.getElementById("wSyncDot");
       const wLabel = document.getElementById("wSyncText");
       if (wDot) wDot.className = "dot " + type;
-      if (wLabel) wLabel.textContent = text;
+      if (wLabel) { wLabel.textContent = (type === "synced" ? "● " : type === "error" ? "✕ " : "○ ") + text; wLabel.className = "w-status " + type; }
       const err = type === "error" ? text : "";
       if (err !== watchSyncErr) {
         watchSyncErr = err;
@@ -2714,7 +2842,7 @@
     // Default editable tiles (same as before). Written out here so it is available at startup.
     function defaultWatchTiles() {
       return [
-        { id: "wt_tea", secId: "non_essential", catId: "tea_breaks", icon: "☕", title: "Tea", note: "Tea", amount: 20, mode: "UPI", primary: true },
+        { id: "wt_tea", secId: "non_essential", catId: "tea_breaks", icon: "☕", title: "Tea", note: "Tea", amount: 10, mode: "UPI", primary: true },
         { id: "wt_ro", secId: "water", catId: "ro_water", icon: "💧", title: "RO Water", note: "20L RO Water Refill", amount: 30, mode: "UPI", primary: true },
         { id: "wt_veg", secId: "core", catId: "vegetables", icon: "🥦", title: "Vegetables", note: "Vegetables", amount: 0, mode: "UPI" },
         { id: "wt_fruit", secId: "core", catId: "fruits_salad", icon: "🥒", title: "Salad/Fruit", note: "Fruits / Salad", amount: 0, mode: "UPI" },
@@ -2783,6 +2911,22 @@
       const run = budgetStreak().run;
       if (run > 1) headEl.textContent += ` 🔥${run}`;
       leftEl.style.color = coreRem < 0 ? "#f87171" : "#5eead4";
+      // Money first: if more is spent than earned, that is the first thing to see before any new entry
+      const money = planFor(nowYM);
+      if (money.short >= 1) {
+        headEl.textContent = `${formatINR(money.short)} short`;
+        headEl.style.color = "#f87171";
+        leftEl.textContent = "Only food and bills now" + (dueList.length ? ` 🔔${dueList.length}` : "");
+        leftEl.style.color = "#fca5a5";
+      } else if (money.income) {
+        headEl.textContent = `${formatINR(money.open)} left`;
+        headEl.style.color = "#4ade80";
+        leftEl.textContent = (money.today < 0 ? `Today over by ${formatINR(-money.today)}` : `Spend up to ${formatINR(money.today)} today`) + (dueList.length ? ` 🔔${dueList.length}` : "");
+        leftEl.style.color = "#bbf7d0";
+      }
+      const cd = cardDue();
+      document.getElementById("wCardDue").textContent = [cd.due ? `${cd.loan ? "Card" : "💳 Card due"} ${formatINR(cd.due)}` : "", cd.loan ? `Loan ${formatINR(cd.loan)}` : ""].filter(Boolean).join(" · ");
+      document.querySelector(".w-head").classList.toggle("has-card", !!(cd.due || cd.loan));
       if (watchSyncErr) { leftEl.textContent = "⚠ " + watchSyncErr; leftEl.style.color = "#f87171"; }
 
       // Tiles come from the editable list in Settings (only those whose category still exists).
@@ -2819,7 +2963,7 @@
           <span class="am">${formatINR(w.amount)}</span>
         </button>`).join("");
       const wk = weekSummary();
-      document.getElementById("wWeek").textContent = `Last 7 days ${formatINR(wk.total)}. ${weekCompareText(wk)}`;
+      document.getElementById("wWeek").textContent = `${formatINR(wk.total)}. ${weekCompareText(wk)}`;
 
       const recent = watchRecentCats(4, new Set(watchTilesCache.map(t => t.catId)));
       document.getElementById("wRecentWrap").style.display = recent.length ? "block" : "none";
@@ -2904,7 +3048,7 @@
       if (!p) return;
       const amt = Number(p.amount) || 0;
       if (amt > 0 && !forcePad) watchInstantLog(p.secId, p.catId, p.note || p.title, amt, p.mode);
-      else openWatchPad(p.secId, p.catId, `${p.icon || ""} ${p.title}`.trim(), p.note || p.title, p.mode);
+      else openWatchPad(p.secId, p.catId, `${p.icon || ""} ${p.title}`.trim(), p.note || p.title, p.mode, { sure: amt > 0 });
     }
     (function watchHoldSetup() {
       const grid = document.getElementById("watchTileGrid");
@@ -2994,7 +3138,7 @@
       al.textContent = alert ? alert.text : "";
       al.style.display = alert ? "block" : "none";
       al.classList.toggle("over", !!(alert && alert.over));
-      al.classList.toggle("soft", !!(alert && alert.soft));
+      al.classList.toggle("soft", !!(alert && alert.soft && !alert.over));
       document.getElementById("wDone").classList.add("open");
       clearTimeout(watchDoneTimer);
       watchDoneTimer = setTimeout(hideWatchDone, alert || feelTx ? 6000 : 3500);
@@ -3047,9 +3191,25 @@
       return best.sort((a, b) => a - b);
     }
 
+    let watchStopArgs = null;
+    function watchStopGo() {
+      const a = watchStopArgs;
+      watchStopArgs = null;
+      if (a) openWatchPad(a[0], a[1], a[2], a[3], a[4], Object.assign({}, a[5], { sure: true }));
+    }
     function openWatchPad(sectionId, categoryId, title, defaultNote, mode = "UPI", extra = {}) {
+      const stop = !extra.sure && !extra.wishMode && !extra.wishId && !extra.remId && isExtraSpend(sectionId, categoryId) ? extra.over || stopReason(categoryId) : null;
+      if (stop) {
+        watchStopArgs = [sectionId, categoryId, title, defaultNote, mode, extra];
+        document.getElementById("wsAmt").textContent = stop.amt;
+        document.getElementById("wsWhy").textContent = stop.why;
+        document.getElementById("wsFacts").textContent = stop.facts;
+        buzz([300, 100, 300]);
+        showWatchSheet("watchStop");
+        return;
+      }
       watchPadCtx = {
-        sectionId, categoryId, note: defaultNote, mode: mode || "UPI",
+        sectionId, categoryId, note: defaultNote, mode: mode || "UPI", sure: !!extra.sure,
         value: extra.value || "", prefilled: !!extra.value, remId: extra.remId || "", yesterday: false,
         wishMode: !!extra.wishMode, wishId: extra.wishId || "", budget: catLeft(categoryId, getLocalYearMonth(new Date()))
       };
@@ -3114,6 +3274,11 @@
     function wpQuick(amount) { watchPadCtx.value = String(amount); wpSave(); }
 
     function wpSave() {
+      const wc = watchPadCtx;
+      if (wc && !wc.sure && !wc.wishMode && !wc.wishId && !wc.remId && Number(wc.value) > 0 && isExtraSpend(wc.sectionId, wc.categoryId)) {
+        const stop = stopReason(wc.categoryId, Number(wc.value));
+        if (stop) return openWatchPad(wc.sectionId, wc.categoryId, document.getElementById("wpTitle").textContent, wc.note, wc.mode, { value: wc.value, over: stop });
+      }
       const c = watchPadCtx;
       const amt = Number(c.value);
       if (!amt || amt <= 0) return showToast("Enter amount");
@@ -3132,6 +3297,22 @@
       }
       watchInstantLog(c.sectionId, c.categoryId, c.note, amt, c.mode, getLocalDateStr(d), c.remId, c.wishId, true);
     }
+
+    // Coming back to the phone app after a while: Overview of this month first, unless a form or a field is in use
+    let awayAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { awayAt = Date.now(); return; }
+      const away = awayAt ? Date.now() - awayAt : 0, f = document.activeElement;
+      if (away < 20000 || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
+      if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
+      if (budgetDirty) return;
+      currentMonth = getLocalYearMonth(new Date());
+      renderAll();
+      document.getElementById("view-settings").classList.remove("detail");
+      switchTab("dashboard");
+      window.scrollTo(0, 0);
+      matchBackSteps();
+    });
 
     // When the watch screen wakes up: show today's numbers again and send anything still waiting
     document.addEventListener("visibilitychange", () => {
@@ -3179,14 +3360,18 @@
       const cat = state.categories.find(c => c.id === catId);
       if (!cat || date !== getLocalDateStr()) return null;
       if (getCoreSectionIds().includes(cat.sectionId)) {
-        if (!budgetStreak().on) return null;
+        const m = planFor(date.slice(0, 7));
+        if (m.short >= 1) return { over: true, soft: true, text: `You are ${formatINR(m.short)} short` };   // food is needed: no warning buzz
+        if (!budgetStreak().on && !m.income) return null;
         const left = todayAllowance(), run = budgetStreak().run;
+        if (m.income && m.today >= 0) return { soft: true, text: `${formatINR(m.today)} more for today${run > 1 ? ` · 🔥${run} days` : ""}` };
+        if (m.income) return { over: true, text: `Over today by ${formatINR(-m.today)}` };
         return left < 0 ? { over: true, text: `Over today's limit by ${formatINR(-left)}` }
           : { soft: true, text: `${formatINR(left)} left today${run > 1 ? ` · 🔥${run} days` : ""}` };
       }
       if (!asksFeel(cat.sectionId)) return null;
       const p = planFor(date.slice(0, 7));
-      if (p.short >= 1) return { over: true, text: `Spent ${formatINR(p.short)} more than income` };
+      if (p.short >= 1) return { over: true, text: `You are ${formatINR(p.short)} short. Stop here` };
       const b = catLeft(catId, date.slice(0, 7));
       return b ? { soft: true, text: `${formatINR(b.left)} left for ${b.name}` } : null;
     }
@@ -3227,15 +3412,17 @@
       const emi = emiSections(), coreIds = getCoreSectionIds(), spentBy = {}, txs = getMonthTransactions(ym);
       const add = l => l.reduce((a, t) => a + (Number(t.amount) || 0), 0);
       txs.forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
-      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, food: 0 };
+      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, food: 0, aside: 0 };
       p.left = p.income - p.spent;
-      p.short = p.income && p.left < 0 ? -p.left : 0;
       if (now) {
-        // Bills with a reminder or a budget that are not paid yet
+        // Bills not paid yet: from the reminder, else the budget, else (EMIs and rent) what was paid last month
+        const t0 = new Date(), paidBefore = {};
+        getMonthTransactions(getLocalYearMonth(new Date(t0.getFullYear(), t0.getMonth() - 1, 1))).forEach(t => { paidBefore[t.categoryId] = (paidBefore[t.categoryId] || 0) + (Number(t.amount) || 0); });
         const billIds = state.sections.filter(s => !coreIds.includes(s.id) && (emi.includes(s.id) || (s.isFixed && s.id !== "household"))).map(s => s.id);
-        state.categories.filter(c => billIds.includes(c.sectionId)).forEach(c => {
+        state.categories.filter(c => billIds.includes(c.sectionId) && c.id !== "card_interest").forEach(c => {
           const rems = state.reminders.filter(x => x.categoryId === c.id);
-          const plan = rems.length ? rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0) : getCatBudget(c, ym);
+          const plan = rems.length ? rems.filter(x => x.active !== false).reduce((a, x) => a + (Number(x.amount) || 0) * (perMonth[x.cycle] || 0), 0)
+            : getCatBudget(c, ym) || (emi.includes(c.sectionId) || c.sectionId === "housing" ? paidBefore[c.id] || 0 : 0);
           p.billsDue += Math.max(0, plan - (spentBy[c.id] || 0));
         });
         // Food for the days left: the budget left, but after the 10th not more than the usual pace of this month
@@ -3244,29 +3431,52 @@
         const budgetLeft = Math.max(0, state.categories.filter(c => coreIds.includes(c.sectionId)).reduce((a, c) => a + getCatBudget(c, ym), 0) - coreSpent);
         p.food = day >= 10 && coreSpent ? Math.min(budgetLeft, coreSpent / day * daysLeft) : budgetLeft;
         p.billsDue = Math.round(p.billsDue); p.food = Math.round(p.food);
+        p.aside = asideAmount();
+      }
+      p.kept = p.billsDue + p.aside;
+      p.open = Math.round(p.left - p.kept);          // the only money that may be spent now, and only for needs
+      p.short = p.income && p.open < 0 ? -p.open : 0;
+      if (now) {
+        // What may still be spent today: the money left, shared equally over the days left, and never above the food limit
+        const d = new Date(), days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1, today = getLocalDateStr(d);
+        const isBill = id => !coreIds.includes(id) && state.sections.some(x => x.id === id && x.isFixed && x.id !== "household");
+        const spentToday = add(txs.filter(t => t.date === today && !isBill(t.sectionId)));
+        const limit = budgetStreak().on ? todayAllowance() : Infinity;
+        p.today = p.short ? 0 : p.income ? Math.min(limit, Math.floor((p.open + spentToday) / days - spentToday)) : (limit === Infinity ? null : limit);
       }
       return p;
+    }
+
+    // Kept aside every month for the credit card and savings: one amount, typed once
+    function asideAmount() { const x = state.aside.find(a => a.id === "aside"); return x ? Number(x.amount) || 0 : 0; }
+    function setAside() {
+      const v = prompt("How much do you want to keep aside every month for the credit card and savings? (₹)", asideAmount() || "");
+      if (v === null) return;
+      const n = Number(String(v).replace(/[₹,\s]/g, ""));
+      if (String(v).trim() === "" || !isFinite(n) || n < 0) return showToast("Type the amount in numbers");
+      const x = state.aside.find(a => a.id === "aside");
+      if (x) x.amount = Math.round(n); else state.aside.push({ id: "aside", amount: Math.round(n) });
+      persistState(true);
+      renderAll();
+      showToast(n ? `${formatINR(n)} is kept aside every month` : "Nothing is kept aside");
     }
 
     // Plain steps for this month, in the order to do them
     function moneySteps(p) {
       const month = formatMonthTitle(p.ym).split(" ")[0];
       if (!p.income) return { title: "Add your income first", steps: [`Tap "+ Add income" and type what you got in ${month}.`, "Then this page can tell you how much is left."] };
-      if (p.short) return { bad: true, title: `You spent ${formatINR(p.short)} more than your income`, steps: [
-        `Is any ${month} income missing? Add it.`,
-        p.billsDue ? `Bills of ${formatINR(p.billsDue)} are still to be paid.` : "",
+      if (p.short) return { bad: true, title: `You are ${formatINR(p.short)} short this month`, steps: [
+        `Earn ${formatINR(p.short)} more. If any ${month} income is not entered yet, add it.`,
+        p.billsDue ? `Bills of ${formatINR(p.billsDue)} are still to be paid. Pay them first.` : "",
         "Until more income comes, spend only on food and bills.",
         "Do not use the credit card to fill this gap."].filter(Boolean) };
-      const free = Math.round(p.left) - p.billsDue - p.food, c = cardDue(), steps = [];
-      if (p.billsDue) steps.push(`Keep ${formatINR(p.billsDue)} for bills not paid yet.`);
-      if (p.food) steps.push(`Keep ${formatINR(p.food)} for food till month end.`);
-      if (free < 0) steps.push(`These need ${formatINR(-free)} more income, so avoid extra spending.`);
-      else if (free > 0 && c.due > 0) {
-        steps.push(`Pay ${formatINR(Math.min(free, c.due))} towards the credit card.`);
-        if (free > c.due) steps.push(`Save ${formatINR(free - c.due)}.`);
-      } else if (free > 0) steps.push(c.known ? `Save ${formatINR(free)}.` : `${formatINR(free)} is free. Clear credit card dues first, then save.`);
-      else steps.push("Nothing extra is left, so avoid extra spending.");
-      return { title: `${formatINR(p.left)} is left. Use it like this`, steps };
+      const free = p.open - p.food, c = cardDue(), steps = ["This money is only for food and needs."];
+      if (p.food) steps.push(`Food till month end needs about ${formatINR(p.food)}.`);
+      if (!budgetStreak().on) return { title: `${formatINR(p.open)} is left for needs`, steps: [steps[0], "Set a food budget in Settings, so this page can plan the rest."] };
+      if (free < 0) steps.push(`That is ${formatINR(-free)} more than you have, so spend only on food.`);
+      else if (free > 0 && c.due > 0) steps.push(`Put ${formatINR(Math.min(free, c.due))} more on the credit card${free > c.due ? ` and save ${formatINR(free - c.due)}` : ""}.`);
+      else if (free > 0) steps.push(c.known ? `Save the other ${formatINR(free)}.` : `Use the other ${formatINR(free)} for the credit card first, then savings.`);
+      return { title: `${formatINR(p.open)} is left for needs`, steps };
     }
     function stepsHtml(p) {
       const m = moneySteps(p);
@@ -3308,21 +3518,151 @@
     // Credit card due: typed from the bank app now and then, so it can be seen going down
     function cardDue() {
       const list = state.cardDues.slice().sort((a, b) => a.at - b.at), last = list[list.length - 1], prev = list[list.length - 2];
-      return { known: !!last, due: last ? Number(last.due) || 0 : 0, change: last && prev ? (Number(last.due) || 0) - (Number(prev.due) || 0) : 0 };
+      return { known: !!last, paid: last ? Number(last.paid) || 0 : 0, lastPay: last && (last.pay || last.interest) ? last : null, loan: last ? Number(last.loan) || 0 : 0, hasCards: !!last && (!Array.isArray(last.cards) || last.cards.some(c => c.due !== null)), due: last ? Number(last.due) || 0 : 0, change: last && prev ? (Number(last.due) || 0) - (Number(prev.due) || 0) : 0 };
+    }
+    // Every save keeps the total and what each card had, so the total can be compared with the time before
+    let ccList = [], loanList = [];
+    const CC_COLORS = ["#2563eb", "#7c3aed", "#d97706", "#0f766e", "#db2777", "#475569"];
+    const ccNum = v => Number(String(v).replace(/[₹,\s]/g, ""));
+    function lastCards() {
+      const last = state.cardDues.slice().sort((a, b) => a.at - b.at).pop();
+      return last && Array.isArray(last.cards) ? last.cards : [];
+    }
+    function lastLoans() {
+      const last = state.cardDues.slice().sort((a, b) => a.at - b.at).pop();
+      return last && Array.isArray(last.loans) ? last.loans : [];
+    }
+    // The card whose last interest was the biggest part of its due: clearing it first saves the most
+    function costlyCard() {
+      const l = lastCards().filter(c => c.due > 0);
+      return l.length > 1 ? l.filter(c => c.rate > 0).sort((a, b) => b.rate - a.rate)[0] || null : null;
     }
     function updateCardDue() {
-      const now = cardDue();
-      const v = prompt("Total credit card due today (₹). See it in your bank or card app.", now.known ? now.due : "");
-      if (v === null) return;
-      const due = Number(String(v).replace(/[₹,\s]/g, ""));
-      if (String(v).trim() === "" || !isFinite(due) || due < 0) return showToast("Type the amount in numbers");
-      const at = Date.now();
-      state.cardDues.push({ id: "due_" + at, at, due: Math.round(due) });
+      const cards = lastCards(), c = cardDue();
+      loanList = lastLoans().map(x => ({ id: x.id, name: x.name, due: x.due === null ? "" : String(x.due) }));
+      ccList = cards.length ? cards.map(x => ({ id: x.id, name: x.name, rate: x.rate || 0, due: x.due === null ? "" : String(x.due) }))
+        : [1, 2, 3, 4].map(n => ({ id: "card_" + n, name: "Card " + n, due: "" }));
+      document.getElementById("ccNote").textContent = c.known ? `Last saved ${formatINR(c.due + c.loan)}` : "Type what each card or loan app shows";
+      ccRender();
+      document.getElementById("cardsModal").classList.add("open");
+    }
+    function ccRender() {
+      const rows = (list, name, kind) => list.map((c, i) => `<div class="cc-row"><i class="cc-dot ${name === "loanList" ? "loan" : ""}" style="background:${CC_COLORS[i % CC_COLORS.length]}"></i>
+        <input type="text" class="cc-name" maxlength="24" autocomplete="off" value="${escapeHtml(c.name)}" placeholder="${kind} name" aria-label="${kind} name" oninput="${name}[${i}].name = this.value" />
+        <input type="text" class="cc-due" inputmode="decimal" autocomplete="off" value="${escapeHtml(c.due)}" placeholder="₹0" aria-label="Amount due" oninput="${name}[${i}].due = this.value; ccSum()" />
+        <button type="button" onclick="${name}.splice(${i}, 1); ccRender()" aria-label="Remove ${kind.toLowerCase()}">✕</button></div>`).join("");
+      document.getElementById("ccRows").innerHTML = rows(ccList, "ccList", "Card");
+      document.getElementById("loanRows").innerHTML = rows(loanList, "loanList", "Loan");
+      ccSum();
+    }
+    function ccSum() {
+      const sum = l => l.reduce((a, c) => a + (ccNum(c.due) > 0 ? ccNum(c.due) : 0), 0);
+      document.getElementById("ccTotal").textContent = formatINR(Math.round(sum(ccList) + sum(loanList)));
+    }
+    function ccAdd(loan) {
+      (loan ? loanList : ccList).push({ id: (loan ? "loan_" : "card_") + Date.now(), name: "", due: "" });
+      ccRender();
+      const names = document.querySelectorAll((loan ? "#loanRows" : "#ccRows") + " .cc-name");
+      names[names.length - 1].focus();
+    }
+    function closeCards() { document.getElementById("cardsModal").classList.remove("open"); }
+    function saveCards() {
+      const typed = c => String(c.due).trim() !== "";
+      const all = ccList.concat(loanList);
+      if (all.some(c => typed(c) && !(ccNum(c.due) >= 0 && isFinite(ccNum(c.due))))) return showToast("Type the amount in numbers");
+      if (all.some(c => /\d{12,}/.test(String(c.name).replace(/[\s-]/g, "")))) return showToast("Remove the card number from the name");
+      const clean = (list, word) => list.filter(c => typed(c) || c.name.trim()).map((c, i) => ({ id: c.id, name: c.name.trim() || word + " " + (i + 1), due: typed(c) ? Math.round(ccNum(c.due)) : null, ...(c.rate ? { rate: c.rate } : {}) }));
+      const cards = clean(ccList, "Card"), loans = clean(loanList, "Loan"), sum = l => l.reduce((a, c) => a + (c.due || 0), 0);
+      if (!cards.concat(loans).some(c => c.due !== null)) return showToast("Type at least one amount");
+      const due = sum(cards), loan = sum(loans), at = Date.now();
+      const last = state.cardDues.slice().sort((a, b) => a.at - b.at).pop();
+      const same = !!last && Number(last.due) === due;
+      if (same) { // names, the split or a loan changed; an older payment can then no longer be undone
+        Object.assign(last, { cards, loans, loan });
+        delete last.pay; delete last.interest; delete last.txId;
+      }
+      else {
+        state.cardDues.push({ id: "due_" + at, at, due, cards, loans, loan, paid: last && Number(last.due) > 0 ? Number(last.paid) || 0 : 0 });
+        state.cardDues = state.cardDues.sort((a, b) => a.at - b.at).slice(-36);
+      }
+      persistState(true);
+      renderAll();
+      closeCards();
+      const c = cardDue();
+      showToast(same || !c.hasCards ? "Saved" : c.due === 0 ? "No card dues. Well done!" : c.change < 0 ? `Card due is down by ${formatINR(-c.change)}` : "Card due saved");
+    }
+
+    // Paying the card bill: the due goes down. It is not an expense again, because the purchases are already entered.
+    let payCard = "", payInterest = false;
+    function openPay() {
+      const first = costlyCard(), list = lastCards().filter(c => c.due > 0);
+      payCard = list.length === 1 ? list[0].id : first ? first.id : "";
+      document.getElementById("payAmount").value = "";
+      setPayKind(false);
+      document.getElementById("cardPayModal").classList.add("open");
+    }
+    function setPayKind(interest) {
+      payInterest = interest;
+      document.getElementById("pkPaid").classList.toggle("on", !interest);
+      document.getElementById("pkInt").classList.toggle("on", interest);
+      document.getElementById("payLabel").textContent = interest ? "Interest or fee (₹)" : "Amount paid (₹)";
+      document.getElementById("payTip").textContent = interest ? "It is added to the card due and to your expenses." : "This only lowers the card due. It is not counted as an expense again.";
+      renderPayCards();
+    }
+    function renderPayCards() {
+      document.getElementById("payCards").innerHTML = lastCards().filter(c => c.due > 0).map(c => `<button type="button" class="${c.id === payCard ? "on" : ""}" onclick="payCard = '${escapeHtml(c.id)}'; renderPayCards()"><span>${escapeHtml(c.name)}</span><b>${formatINR(c.due)}</b></button>`).join("");
+    }
+    function closePay() { document.getElementById("cardPayModal").classList.remove("open"); }
+    // Interest is a new expense, so it gets its own category among the EMIs
+    function interestCategory() {
+      let cat = state.categories.find(c => c.id === "card_interest");
+      if (!cat) {
+        const sec = emiSections()[0] || (state.sections.find(x => x.isFixed) || state.sections[0]).id;
+        cat = { id: "card_interest", sectionId: sec, name: "Card interest", sub: "Interest and fees", budget: 0 };
+        state.categories.push(cat);
+      }
+      return cat;
+    }
+    function savePay() {
+      const cards = clone(lastCards()), card = cards.find(c => c.id === payCard), now = cardDue();
+      if (cards.some(c => c.due > 0) && !card) return showToast(payInterest ? "Tap the card first" : "Tap the card you paid");
+      const n = Math.round(ccNum(document.getElementById("payAmount").value)), max = card ? card.due : now.due;
+      if (!isFinite(n) || n <= 0) return showToast("Type the amount");
+      if (!payInterest && n > max) return showToast(`Only ${formatINR(max)} is due here`);
+      const at = Date.now(), entry = { id: "due_" + at, at, due: now.due + (payInterest ? n : -n), cards, loans: clone(lastLoans()), loan: now.loan, paid: now.paid + (payInterest ? 0 : n) };
+      if (payInterest) {
+        const cat = interestCategory(), tx = { id: "tx_" + at + "_int", date: getLocalDateStr(), sectionId: cat.sectionId, categoryId: cat.id, amount: n, note: "Card interest" + (card ? ", " + card.name : ""), mode: "Credit Card" };
+        state.transactions.push(tx);
+        if (card) { card.rate = Math.round(n / card.due * 10000) / 10000; card.due += n; }
+        entry.interest = n; entry.txId = tx.id;
+      } else {
+        if (card) card.due -= n;
+        entry.pay = n;
+      }
+      state.cardDues.push(entry);
       state.cardDues = state.cardDues.sort((a, b) => a.at - b.at).slice(-36);
       persistState(true);
       renderAll();
-      const c = cardDue();
-      showToast(c.due === 0 ? "No card dues. Well done!" : c.change < 0 ? `Card due is down by ${formatINR(-c.change)}` : "Card due saved");
+      closePay();
+      showToast(payInterest ? `${formatINR(n)} added to expenses and card due` : entry.due ? `${formatINR(n)} paid. ${formatINR(entry.due)} to go` : "All cards are clear. Well done!");
+    }
+    function undoPay() {
+      const e = cardDue().lastPay;
+      if (!e || !confirm(e.pay ? `Undo the payment of ${formatINR(e.pay)}?` : `Undo the interest of ${formatINR(e.interest)}?`)) return;
+      state.cardDues = state.cardDues.filter(x => x.id !== e.id);
+      if (e.txId) state.transactions = state.transactions.filter(t => t.id !== e.txId);
+      persistState(true);
+      renderAll();
+    }
+    function renderCardDue() {
+      const el = document.getElementById("cardDueCard"), c = cardDue(), all = c.due + c.paid, pct = all ? Math.floor(c.paid / all * 100) : 0, first = costlyCard(), l = c.lastPay;
+      const notes = [c.paid ? `${formatINR(c.paid)} paid so far` : "", l ? `<button type="button" onclick="undoPay()">Undo last ${formatINR(l.pay || l.interest)}</button>` : ""].filter(Boolean).join(" · ");
+      el.style.display = currentMonth === getLocalYearMonth(new Date()) ? "" : "none";
+      el.innerHTML = `<div class="cd-top"><span>💳 Credit card due</span><b class="${c.due ? "text-danger" : "text-success"}">${c.hasCards ? (c.due ? formatINR(c.due) : "None") : ""}</b></div>
+        ${c.paid ? `<div class="cd-bar"><i style="width:${pct}%"></i></div>` : ""}${notes ? `<small>${notes}</small>` : ""}
+        ${first ? `<div class="cd-first">Pay the minimum on every card, then clear <b>${escapeHtml(first.name)}</b> first. Its interest is the highest.</div>` : ""}
+        ${c.loan ? `<div class="cd-top loan"><span>🏦 Loans due</span><b>${formatINR(c.loan)}</b></div>` : ""}
+        <div class="cd-btns">${c.due ? `<button type="button" class="mini-btn primary" onclick="openPay()">Paid / Interest</button>` : ""}<button type="button" class="mini-btn" onclick="updateCardDue()">${c.known ? "Update" : "+ Add cards and loans"}</button></div>`;
     }
 
     // Spending so far compared with the same day of last month
@@ -3334,16 +3674,17 @@
       return before ? add(getMonthTransactions(getLocalYearMonth(now)).filter(t => t.date <= getLocalDateStr(now))) - before : null;
     }
 
-    let moneyMore = false;
+    let moneyMore = false, progressOpen = false;
     // Progress: one row, one fact
     function renderWeekCard() {
       renderTodo();
+      renderCardDue();
       const p = planFor(currentMonth), w = weekSummary(), c = cardDue(), k = budgetStreak(), v = p.now ? vsLastMonth() : null;
       const row = (name, note, value, cls = "", extra = "") => `<div class="pr-row"><div><span>${name}</span>${note ? `<small>${note}</small>` : ""}</div>${value ? `<b class="${cls}">${value}</b>` : ""}${extra}</div>`;
       const [y, mo] = currentMonth.split("-").map(Number);
       const past = [1, 2, 3].map(i => planFor(getLocalYearMonth(new Date(y, mo - 1 - i, 1)))).filter(x => x.spent || x.income);
       const rows = [];
-      if (p.now) rows.push(row("Credit card due", !c.known ? "Type it once from your card app" : c.change ? `${formatINR(Math.abs(c.change))} ${c.change < 0 ? "less" : "more"} than last time` : "", c.known ? (c.due ? formatINR(c.due) : "None") : "", c.known && !c.due ? "text-success" : "", `<button type="button" class="mini-btn" onclick="updateCardDue()">${c.known ? "Update" : "+ Add"}</button>`));
+      if (p.now) rows.push(row("Keep aside every month", "For credit card and savings", p.aside ? formatINR(p.aside) : "", "", `<button type="button" class="mini-btn" onclick="setAside()">${p.aside ? "Change" : "+ Set"}</button>`));
       if (p.emi) rows.push(row("EMIs paid", p.income ? `${Math.round(p.emi / p.income * 100)}% of this month's income` : "", formatINR(p.emi)));
       if (p.emotion) rows.push(row("Emotional spending", "Entries you marked as Emotion", formatINR(p.emotion)));
       if (p.now && k.on) rows.push(row("Days within budget", `In a row. Your best is ${k.best}`, `${k.run} day${k.run === 1 ? "" : "s"}`));
@@ -3352,7 +3693,7 @@
         + past.map(x => row(formatMonthTitle(x.ym), x.income ? `Income ${formatINR(x.income)}, ${x.left < 0 ? "short" : "left"} ${formatINR(Math.abs(x.left))}` : "No income added", `${formatINR(x.spent)} spent`)).join("");
       const el = document.getElementById("weekCard");
       el.style.display = rows.length || more ? "" : "none";
-      el.innerHTML = `<div class="td-k">My progress</div>${rows.join("")}${more ? `<details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>${p.now ? "Last 7 days and past months" : "Months before"}</summary>${more}</details>` : ""}`;
+      el.innerHTML = `<details class="mm-more pr-all" ${progressOpen ? "open" : ""} ontoggle="if (event.target === this) progressOpen = this.open"><summary>My progress${p.now && k.run ? `<span>🔥 ${k.run} day${k.run === 1 ? "" : "s"} within budget</span>` : ""}</summary>${rows.join("")}${more ? `<details class="mm-more" ${moneyMore ? "open" : ""} ontoggle="moneyMore = this.open"><summary>${p.now ? "Last 7 days and past months" : "Months before"}</summary>${more}</details>` : ""}</details>`;
     }
 
     // ---- Wait list ----
@@ -3530,7 +3871,7 @@
 
     function renderQuickBar() {
       const presets = [
-        { secId: "non_essential", catId: "tea_breaks", label: "☕ Tea ₹20", note: "Tea", amt: 20 },
+        { secId: "non_essential", catId: "tea_breaks", label: "☕ Tea ₹10", note: "Tea", amt: 10 },
         { secId: "core", catId: "vegetables", label: "🥦 Vegetables", note: "Vegetables", amt: "" },
         { secId: "core", catId: "fruits_salad", label: "🥒 Salad / Fruits", note: "Cucumber / Lemon", amt: "" },
         { secId: "core", catId: "protein", label: "🍗 Protein", note: "Chicken / Eggs / Fish", amt: "" },
@@ -3645,18 +3986,20 @@
         : "No income added this month";
 
       const isNow = currentMonth === nowYM;
-      const ovIncome = getMonthIncome().reduce((a, x) => a + (Number(x.amount) || 0), 0), ovLeft = ovIncome - grandTotal;
+      const ovIncome = getMonthIncome().reduce((a, x) => a + (Number(x.amount) || 0), 0), plan = planFor(currentMonth), ovLeft = plan.open;
+      document.getElementById("ovKeptRow").style.display = ovIncome && plan.kept ? "" : "none";
+      document.getElementById("ovKept").textContent = formatINR(plan.kept);
+      document.getElementById("ovKeptFor").textContent = [plan.billsDue ? "unpaid bills" : "", plan.aside ? "card, savings" : ""].filter(Boolean).join(", ");
       document.getElementById("ovMonthName").textContent = formatMonthTitle(currentMonth);
       document.getElementById("ovIncome").textContent = ovIncome ? formatINR(ovIncome) : "Not added";
       document.getElementById("ovMonth").textContent = formatINR(grandTotal);
-      document.getElementById("ovTitle").textContent = ovIncome && ovLeft < 0 ? "Short" : "Left";
+      document.getElementById("ovTitle").textContent = ovIncome && ovLeft < 0 ? "Short" : (isNow ? "Left for needs" : "Left");
       const bigEl = document.getElementById("ovBig");
       bigEl.textContent = ovIncome || !grandTotal ? formatINR(Math.abs(ovLeft)) : "—";
       bigEl.classList.toggle("bad", !!ovIncome && ovLeft < 0);
-      const limit = todayAllowance();
       document.getElementById("ovTodayBox").style.display = isNow ? "" : "none";
       document.getElementById("ovToday").textContent = formatINR(todayTotal);
-      document.getElementById("ovLeft").textContent = !coreBudget ? "Not set" : limit < 0 ? `Over ${formatINR(-limit)}` : formatINR(limit);
+      document.getElementById("ovLeft").textContent = plan.today === null || plan.today === undefined ? "Add income" : plan.today < 0 ? `₹0, over by ${formatINR(-plan.today)}` : formatINR(plan.today);
       document.getElementById("secTitle").textContent = grandTotal ? `Where ${formatINR(grandTotal)} went` : "Sections";
       document.getElementById("secAllBtn").textContent = state.sections.some(x => !isSecClosed(x.id)) ? "Close all" : "Open all";
 
@@ -4366,6 +4709,18 @@
     }
 
     // Asked only for optional spending (not core, not fixed): was it a need or an emotion?
+    // Friends, eating out, entertainment and the like. Travel and bank fees in the same section are not stopped.
+    function isExtraSpend(sectionId, categoryId) { return asksFeel(sectionId) && !["travel", "financial_fees"].includes(categoryId); }
+    // Returns nothing when the category has a budget with enough left and the month is not short
+    function stopReason(categoryId, amount = 1) {
+      const ym = getLocalYearMonth(new Date()), p = planFor(ym), b = catLeft(categoryId, ym), name = getCategoryDisplay(categoryId).name;
+      const c = cardDue(), facts = [p.income ? `Income ${formatINR(p.income)}` : "", p.emi ? `EMIs ${formatINR(p.emi)}` : "", c.due ? `Card due ${formatINR(c.due)}` : "", c.loan ? `Loans ${formatINR(c.loan)}` : ""].filter(Boolean).join(" · ");
+      if (p.short >= 1) return { amt: `${formatINR(p.short)} short`, why: "No money for this now. Earn more first.", facts };
+      if (!b) return { noBudget: true, amt: "No budget", why: `You have not set a budget for ${name}.`, facts };
+      if (b.left <= 0) return { amt: "Budget finished", why: `${name} is done for this month.`, facts };
+      if (amount > b.left) return { amt: `Only ${formatINR(b.left)} left`, why: `This is more than the ${name} budget.`, facts };
+      return null;
+    }
     function asksFeel(sectionId) {
       const s = state.sections.find(x => x.id === sectionId);
       return !!s && !s.isCore && !s.isFixed && s.id !== "water";
@@ -4381,7 +4736,7 @@
       const ym = getLocalYearMonth(new Date()), optional = !!catId && asksFeel(document.getElementById("txSection").value);
       const card = document.getElementById("txMode").value === "Card";
       el.textContent = "";
-      if (document.getElementById("txId").value || (!card && !optional)) return;
+      if (document.getElementById("txId").value || !card) return;
       const p = planFor(ym), cat = state.categories.find(c => c.id === catId);
       if (p.short >= 1) {
         el.textContent = `You already spent ${formatINR(p.short)} more than this month's income. ${card ? "Paying by card adds to your debt." : "Can this wait?"}`;
@@ -4580,6 +4935,30 @@
       return true;
     }
 
+    let stopPassed = false;
+    function stopSkip() {
+      document.getElementById("stopModal").classList.remove("open");
+      closeModal();
+      showToast("Good. That money is still yours");
+    }
+    // A budget set here belongs to this month; the entry is then checked again against it
+    function stopSetBudget() {
+      const catId = document.getElementById("txCategory").value;
+      const v = prompt(`Budget for ${getCategoryDisplay(catId).name} this month (₹):`, "");
+      if (v === null) return;
+      const n = Number(String(v).replace(/[₹,\s]/g, ""));
+      if (!isFinite(n) || n <= 0) return showToast("Type the amount in numbers");
+      setCatBudget(catId, getLocalYearMonth(new Date()), Math.round(n));
+      persistState(true);
+      renderAll();
+      document.getElementById("stopModal").classList.remove("open");
+      document.getElementById("txForm").requestSubmit();
+    }
+    function stopSaveAnyway() {
+      document.getElementById("stopModal").classList.remove("open");
+      stopPassed = true;
+      document.getElementById("txForm").requestSubmit();
+    }
     function saveTransaction(e) {
       e.preventDefault();
       const id = document.getElementById("txId").value;
@@ -4599,6 +4978,17 @@
         return showToast("Pick a category once, next time it fills itself", 3500);
       }
 
+      const stop = !id && !stopPassed && !pendingWishId && txFeel !== "need" && isExtraSpend(sectionId, categoryId) ? stopReason(categoryId, amount) : null;
+      if (stop) {
+        document.getElementById("stAmt").textContent = stop.amt;
+        document.getElementById("stWhy").textContent = stop.why;
+        document.getElementById("stFacts").textContent = stop.facts;
+        document.getElementById("stBudget").style.display = stop.noBudget ? "" : "none";
+        try { if (navigator.vibrate) navigator.vibrate([300, 100, 300]); } catch (err) {}
+        document.getElementById("stopModal").classList.add("open");
+        return;
+      }
+      stopPassed = false;
       const extra = txFeel && asksFeel(sectionId) ? { feel: txFeel } : {};
       if (id) {
         const idx = state.transactions.findIndex(t => t.id === id);
@@ -5289,7 +5679,7 @@
     function renderIncomeList() {
       renderIncomeSources();
       const p = planFor(currentMonth);
-      document.getElementById("incomePlan").innerHTML = `<div class="pr-row"><div><span>Expenses</span></div><b>${formatINR(p.spent)}</b></div><div class="pr-row"><div><span>${p.left < 0 ? "Short" : "Left"}</span></div><b class="${p.left < 0 ? "text-danger" : "text-success"}">${formatINR(Math.abs(p.left))}</b></div>${p.now && p.income ? stepsHtml(p) : ""}`;
+      document.getElementById("incomePlan").innerHTML = `<div class="pr-row"><div><span>Expenses</span></div><b>${formatINR(p.spent)}</b></div>${p.kept ? `<div class="pr-row"><div><span>Kept for bills, card, savings</span></div><b>${formatINR(p.kept)}</b></div>` : ""}<div class="pr-row"><div><span>${p.open < 0 ? "Short" : "Left for needs"}</span></div><b class="${p.open < 0 ? "text-danger" : "text-success"}">${formatINR(Math.abs(p.open))}</b></div>${p.now && p.income ? stepsHtml(p) : ""}`;
       const list = getMonthIncome().slice().sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
       const total = list.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       document.getElementById("incListTitle").textContent = `${formatMonthTitle(currentMonth)} income`;
@@ -5579,6 +5969,7 @@
       showToast("Disconnected from Cloud");
     }
 
+    let serverSeen = false;
     async function initFirebase(cfg, docId) {
       try {
         setSyncStatus("syncing", "Syncing...");
@@ -5592,12 +5983,8 @@
         }
         db = firebase.firestore(app);
 
-        if (!persistenceAttempted) {
-          persistenceAttempted = true;
-          try {
-            await db.enablePersistence({ synchronizeTabs: true });
-          } catch (e) { /* Ignore if unsupported in private/watch tab */ }
-        }
+        // Firestore's own offline storage is not used: this app keeps its full copy itself, and on the watch
+        // that storage could wait forever, so the app never reached the cloud.
 
         currentFbCfg = cfg;
         currentDocId = docId;
@@ -5606,12 +5993,16 @@
         // Real-time listener. The first snapshot is also the initial sync.
         // Works offline too: entries stay on the device and are merged when the internet returns.
         const myRef = docRef;
+        serverSeen = false;
+        // No answer from the live connection after 12 s (slow watch link): fetch once directly
+        setTimeout(() => { if (myRef === docRef && !serverSeen && navigator.onLine !== false) pushMerged(); }, 12000);
         // includeMetadataChanges: without it Firestore stays silent when the server only confirms the
         // cached copy, and the status would stay on "Syncing..." although everything is up to date.
         unsubscribeSnapshot = docRef.onSnapshot({ includeMetadataChanges: true }, s => {
           if (myRef !== docRef || s.metadata.hasPendingWrites) return;
           // This device keeps its own full copy, so only real answers from the server matter here
           if (s.metadata.fromCache) return;
+          serverSeen = true;
           onCloudMain(s.exists ? s.data() : null);
         }, err => {
           console.error(err);
@@ -5704,7 +6095,14 @@
     }
 
     async function forcePullCloud() {
-      if (!docRef) return showToast("Not connected");
+      if (!docRef) {
+        // Not connected yet: start the connection again. If its files never arrived, load the page again.
+        if (typeof firebase === "undefined") { if (navigator.onLine !== false) location.reload(); else showToast("No internet"); return; }
+        if (localStorage.getItem(FB_CONFIG_KEY) === "DISABLED") return showToast("Sync is off in Settings");
+        showToast("Connecting...");
+        await initFirebase(currentFbCfg || DEFAULT_FIREBASE_CONFIG, localStorage.getItem(FB_DOC_KEY) || DEFAULT_SYNC_DOC_ID);
+        if (!docRef) return showToast("Not connected. Check the internet");
+      }
       // Merges (not replaces), so entries saved on this device while offline are kept
       const ok = await pushMerged();
       showToast(ok ? "Synced latest from Cloud" : "Not synced yet · your entries are safe on this device");
@@ -5765,11 +6163,31 @@
       paintTheme();
     }
 
-    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal"].forEach(modalId => {
+    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal"].forEach(modalId => {
       document.getElementById(modalId).addEventListener("click", (e) => {
         if (e.target.id === modalId) e.target.classList.remove("open");
       });
     });
+
+    // Watch: the screen stays on for 1 minute after the last touch, then sleeps as usual to save battery
+    let wakeLock = null, wakeBusy = false, wakeTimer = null;
+    function letScreenSleep() {
+      clearTimeout(wakeTimer);
+      if (wakeLock) wakeLock.release().catch(() => {});
+      wakeLock = null;
+    }
+    async function keepScreenOn() {
+      if (!document.body.classList.contains("watch-mode") || document.hidden || !("wakeLock" in navigator)) return;
+      clearTimeout(wakeTimer);
+      wakeTimer = setTimeout(letScreenSleep, 60000);
+      if (wakeBusy || (wakeLock && !wakeLock.released)) return;
+      wakeBusy = true;
+      try { wakeLock = await navigator.wakeLock.request("screen"); } catch (e) { /* the watch decides, e.g. low battery */ }
+      wakeBusy = false;
+    }
+    ["pointerdown", "touchstart", "scroll"].forEach(ev => document.addEventListener(ev, keepScreenOn, { passive: true, capture: true }));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) letScreenSleep(); else keepScreenOn(); });
+    setTimeout(keepScreenOn, 0);
 
     // Boot: Detect Watch Screen/URL + Auto-Connect Firebase
     (function boot() {
