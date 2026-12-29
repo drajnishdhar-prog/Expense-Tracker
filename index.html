@@ -1182,6 +1182,11 @@
     .ov .ln.res b.bad { color: #ff7070; }
     #ovBillsRow small { display: block; font-size: .8rem; opacity: .75; line-height: 1.4; margin-top: 2px; }
     #ovBillsRow small:empty { display: none; }
+    .pay-bar { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; display: none; gap: 8px; padding: 8px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,.28); }
+    .pay-bar.on { display: flex; }
+    .pay-bar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 13px; background: #15803d; color: #fff; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+    .pay-bar button { flex: none; width: 48px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+    body.watch-mode .pay-bar { display: none; }
     .buy-bar { display: flex; gap: 8px; margin-bottom: 12px; }
     .buy-in { flex: 1; min-height: 54px; padding: 0 18px; border: 2px solid var(--primary); border-radius: 16px; background: var(--surface); color: var(--muted); font: inherit; font-size: 1.05rem; text-align: left; cursor: pointer; }
     .buy-mic { flex: none; width: 54px; height: 54px; border: 0; border-radius: 16px; background: var(--primary); color: var(--on-primary); cursor: pointer; }
@@ -2134,6 +2139,11 @@
   </div>
 
   <div class="toast" id="toast">Saved!</div>
+  <!-- After a UPI entry is saved: one tap to the payment app. It opens the app only; no amount or data is sent. -->
+  <div class="pay-bar" id="payBar">
+    <a id="payGo" href="intent://#Intent;scheme=phonepe;package=com.phonepe.app;end" onclick="setTimeout(hidePayBar, 1500)">Pay in PhonePe</a>
+    <button type="button" onclick="hidePayBar()" aria-label="Close">✕</button>
+  </div>
 
   <script>
     /*************************************************************************
@@ -4813,15 +4823,32 @@
     // TRANSACTION MODAL & CRUD (+ Inline Category Quick-Create)
     // =========================================================================
     // The state of the money, seen as soon as the form opens and before anything is paid
+    let txMoneyOn = false;
+    // Food, medicine, travel, rent, bills and EMIs are needed even in a short month
+    function isNeeded(catId) {
+      const c = state.categories.find(x => x.id === catId);
+      return !!c && (getCoreSectionIds().includes(c.sectionId) || c.id === "travel" || c === addedCat("medicine") || (["housing"].includes(c.sectionId) || emiSections().includes(c.sectionId)));
+    }
     function showTxMoney(on) {
+      txMoneyOn = on;
+      const catId = document.getElementById("txCategory").value;
       const el = document.getElementById("txMoney"), p = planFor(getLocalYearMonth(new Date()));
-      const bad = p.short >= 1 || p.today < 0;
+      const ok = (p.short >= 1 || p.today < 0) && isNeeded(catId), bad = !ok && (p.short >= 1 || p.today < 0);
       el.classList.toggle("bad", bad);
-      el.textContent = !on || !p.income ? "" : p.short >= 1 ? `Need ${formatINR(p.short)}. Only food and bills now.`
+      el.textContent = !on || !p.income ? "" : ok ? (getCoreSectionIds().includes(state.categories.find(c => c.id === catId).sectionId) ? "Needed food. OK." : "Needed. OK.") : p.short >= 1 ? `Need ${formatINR(p.short)}. Only food and bills now.`
         : p.today < 0 ? `Over today by ${formatINR(-p.today)}. Stop for today.` : `You can spend ${formatINR(p.today)} today`;
     }
     const SMALL_SPEND = 50; // up to this amount the line above is enough; the full stop is for bigger ones
+    let payBarTimer = null;
+    function showPayBar() {
+      if (!/Android/i.test(navigator.userAgent)) return;
+      document.getElementById("payBar").classList.add("on");
+      clearTimeout(payBarTimer);
+      payBarTimer = setTimeout(hidePayBar, 30000);
+    }
+    function hidePayBar() { clearTimeout(payBarTimer); document.getElementById("payBar").classList.remove("on"); }
     function openAddModal() {
+      hidePayBar();
       if (!state.sections.length) {
         showToast("Create a section first");
         openSetting("sections");
@@ -5156,6 +5183,7 @@
     }
     // At most one sentence before a card payment or an optional expense. It never blocks saving.
     function paintTxThink() {
+      if (txMoneyOn) showTxMoney(true);
       const el = document.getElementById("txThink"), catId = document.getElementById("txCategory").value;
       const ym = getLocalYearMonth(new Date()), optional = !!catId && asksFeel(document.getElementById("txSection").value);
       const card = document.getElementById("txMode").value === "Card";
@@ -5440,6 +5468,7 @@
         });
         if (pendingWishId) setWishStatus(pendingWishId, "bought");
         toastLogged(`Logged ${formatINR(amount)}`, categoryId, date);
+        if (mode === "UPI" && date === getLocalDateStr()) showPayBar();
       }
       pendingWishId = "";
 
