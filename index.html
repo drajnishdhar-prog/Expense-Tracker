@@ -3222,8 +3222,8 @@
       const recent = watchRecentCats(4);
       document.getElementById("wPickList").innerHTML =
         (recent.length ? `<div class="w-label">Recently used</div>` + recent.map(watchCatPill).join("") : "") +
-        state.sections.map(sec => {
-          const cats = state.categories.filter(c => c.sectionId === sec.id);
+        shownSections().map(sec => {
+          const cats = state.categories.filter(c => shownIn(c.id, c.sectionId) === sec.id);
           return cats.length ? `<div class="w-label">${escapeHtml(sec.name)}</div>` + cats.map(watchCatPill).join("") : "";
         }).join("");
       wScroll.watchPicker = 0;
@@ -4196,22 +4196,41 @@
         </div>`;
     }
 
-    // Only the place on the screen changes. Each category keeps its own section for budgets, alerts and sync.
-    const SUBS_GROUP = { id: "subs", name: "Subscriptions", icon: "🔁", color: "#0891b2" };
+    // What belongs together is shown together, on every screen. Only the place changes: each category keeps its own
+    // section underneath, because budgets, alerts, the daily limit and sync work with that.
+    const SUBS_GROUP = { id: "subs", name: "Subscriptions", icon: "🔁", color: "#0891b2", real: "investments" };
+    const HEALTH_GROUP = { id: "health", name: "Health & Care", icon: "💊", color: "#16a34a", real: "core" };
+    const TRAVEL_GROUP = { id: "travel_g", name: "Travel", icon: "🛺", color: "#ea580c", real: "non_essential" };
+    const GROUP_OF = { fitness: "health", personal_care: "health", medicine: "health", eyewear: "health", travel: "travel_g", ro_water: "core", financial_fees: "emi" };
+    // Shown under a clearer name, unless he has named the section himself
+    const GROUP_NAMES = { core: ["Core: Food & Fitness", "Food", "🥗"], household: ["Home & One-Time", "Home & Shopping", "🛍️"], investments: ["Work, Study & Investments", "Study", "📚"] };
     function shownIn(catId, sectionId) {
-      const c = state.categories.find(x => x.id === catId);
-      if (catId === "financial_fees") return emiSections()[0] || sectionId;
+      const c = state.categories.find(x => x.id === catId), has = id => state.sections.some(x => x.id === id);
+      const first = DEFAULT_CATEGORIES.find(x => x.id === catId);
       if (c && isSubCategory(c) && !state.sections.some(x => /subscription/i.test(x.name))) return SUBS_GROUP.id;
-      return sectionId;
+      if (c && c.group) return c.group;
+      const g = GROUP_OF[catId] || (c && c === addedCat("medicine") ? "health" : "");
+      if (!g || (first && first.sectionId !== sectionId)) return sectionId;   // moved by hand to another section: it stays there
+      return g === "health" || g === "travel_g" || has(g) ? g : sectionId;
     }
     function shownSections() {
-      const list = state.sections.slice();
-      if (state.categories.some(c => shownIn(c.id, c.sectionId) === SUBS_GROUP.id)) {
-        const at = list.findIndex(x => x.id === "non_essential");
-        list.splice(at < 0 ? list.length : at, 0, SUBS_GROUP);
-      }
+      const used = new Set(state.categories.map(c => shownIn(c.id, c.sectionId)).concat(state.transactions.map(t => shownIn(t.categoryId, t.sectionId))));
+      const list = state.sections.filter(x => used.has(x.id) || x.id !== "water").map(x => {
+        const n = GROUP_NAMES[x.id];
+        return n && x.name === n[0] ? { ...x, name: n[1], icon: n[2] } : x;
+      });
+      const put = (g, after, before) => {
+        if (!used.has(g.id)) return;
+        const a = list.findIndex(x => x.id === after), b = list.findIndex(x => x.id === before);
+        list.splice(a >= 0 ? a + 1 : b >= 0 ? b : list.length, 0, g);
+      };
+      put(HEALTH_GROUP, "core", "emi");
+      put(SUBS_GROUP, "", "non_essential");
+      put(TRAVEL_GROUP, "", "non_essential");
       return list;
     }
+    function shownGroup(t) { return shownSections().find(x => x.id === shownIn(t.categoryId, t.sectionId)) || getSectionDisplay(t.sectionId); }
+    function realSection(id) { const g = [SUBS_GROUP, HEALTH_GROUP, TRAVEL_GROUP].find(x => x.id === id); return g ? g.real : id; }
 
     function renderDashboard() {
       const txs = getMonthTransactions();
@@ -4318,6 +4337,7 @@
         const spent = shownTotals[sec.id] || 0;
         const budget = cats.reduce((s, c) => s + getCatBudget(c), 0);
         const isCollapsed = isSecClosed(sec.id);
+        if (!spent && !budget && grandTotal) return "";
 
         // Also capture any archived categories that still have transactions in this active section for this month
         const archivedCatIdsInSec = [...new Set(
@@ -4346,7 +4366,7 @@
               <div class="cat-top">
                 <div>
                   <span class="cat-name">${escapeHtml(c.name)}</span>
-                  ${c.sub ? `<span class="cat-sub">${escapeHtml(c.sub)}</span>` : ""}
+                  ${sec.id === SUBS_GROUP.id ? `<span class="cat-sub">${asksFeel(c.sectionId) ? "Non-essential" : "Essential"}${c.sub ? " · " + escapeHtml(c.sub) : ""}</span>` : c.sub ? `<span class="cat-sub">${escapeHtml(c.sub)}</span>` : ""}
                 </div>
                 <div class="cat-nums">
                   ${formatINR(cSpent)}${cBudget > 0 ? ` <span style="color:var(--muted);font-weight:500;">/ ${formatINR(cBudget)}</span>` : ""}
@@ -4369,7 +4389,7 @@
         }).join("");
 
         const emptyNote = (!cats.length && !archivedCatIdsInSec.length)
-          ? `<div style="font-size:0.82rem;color:var(--muted);padding:6px 0;">No categories yet. <a href="#" onclick="event.preventDefault();openCategoryModal('','${sec.id}')" style="color:var(--primary);font-weight:700;">+ Add Category</a></div>`
+          ? `<div style="font-size:0.82rem;color:var(--muted);padding:6px 0;">No categories yet. <a href="#" onclick="event.preventDefault();openCategoryModal('','${realSection(sec.id)}')" style="color:var(--primary);font-weight:700;">+ Add Category</a></div>`
           : "";
 
         return `
@@ -4490,7 +4510,7 @@
       const secFilterEl = document.getElementById("sectionFilter");
       const prevSecVal = secFilterEl.value || "all";
       secFilterEl.innerHTML = `<option value="all">All Sections</option>` +
-        state.sections.map(s => `<option value="${s.id}">${s.icon} ${escapeHtml(s.name)}</option>`).join("");
+        shownSections().map(s => `<option value="${s.id}">${s.icon} ${escapeHtml(s.name)}</option>`).join("");
       if ([...secFilterEl.options].some(o => o.value === prevSecVal)) {
         secFilterEl.value = prevSecVal;
       } else {
@@ -4503,12 +4523,12 @@
       const dateF = document.getElementById("dateFilter").value;
 
       let list = getMonthTransactions().filter(t => {
-        if (secF !== "all" && t.sectionId !== secF) return false;
+        if (secF !== "all" && shownIn(t.categoryId, t.sectionId) !== secF) return false;
         if (modeF !== "all" && (t.mode || "UPI") !== modeF) return false;
         if (dateF && t.date !== dateF) return false;
         if (q) {
           const cName = (getCategoryDisplay(t.categoryId).name || "").toLowerCase();
-          const sName = (getSectionDisplay(t.sectionId).name || "").toLowerCase();
+          const sName = (shownGroup(t).name + " " + (getSectionDisplay(t.sectionId).name || "")).toLowerCase();
           const note = (t.note || "").toLowerCase();
           const mode = (t.mode || "").toLowerCase();
           if (!cName.includes(q) && !sName.includes(q) && !note.includes(q) && !mode.includes(q)) return false;
@@ -4561,7 +4581,7 @@
         const open = shownDays[i].open;
         const row = (t, cls = "") => {
           const cat = getCategoryDisplay(t.categoryId);
-          const sec = getSectionDisplay(t.sectionId);
+          const sec = shownGroup(t);
           const title = t.note || cat.name || "Expense";
           const under = title === cat.name ? sec.name : cat.name;
           return `
@@ -4580,7 +4600,7 @@
         });
         const rows = [...groups.values()].map(list => {
           if (list.length === 1) return row(list[0]);
-          const t = list[0], cat = getCategoryDisplay(t.categoryId), sec = getSectionDisplay(t.sectionId);
+          const t = list[0], cat = getCategoryDisplay(t.categoryId), sec = shownGroup(t);
           const title = t.note || cat.name || "Expense";
           const gOpen = !!openGroups[t.id];
           return `
@@ -5273,7 +5293,7 @@
       txAuto.showAll = !txAuto.showAll;
       // "Change" starts inside the section of the chosen category; "All" starts with the section names
       const now = state.categories.find(c => c.id === document.getElementById("txCategory").value);
-      txAuto.openSec = !now ? "" : isSubCategory(now) ? SUBS_ROW : now.sectionId;
+      txAuto.openSec = !now ? "" : isSubCategory(now) ? SUBS_ROW : shownIn(now.id, now.sectionId);
       if (txAuto.showAll && document.activeElement) document.activeElement.blur();   // puts the keyboard away
       renderAutoCat();
       if (txAuto.showAll) document.getElementById("txAutoBox").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -5306,13 +5326,18 @@
           ${sec ? (subCategoryFor(kind) ? `<button type="button" class="new" onclick="newCatIn('${sec.id}', true)">+ New</button>` : `<button type="button" class="new" onclick="addSubCategory('${kind}')">+ ${fun ? "Entertainment" : "News, AI & others"}</button>`) : ""}</div></div>`;
       };
       const subsRow = row(SUBS_ROW, "🔁", "Subscriptions", () => `<div class="sub-cols">${column("Essential", "subscriptions_general", false)}${column("Non-essential", "subscriptions_fun", true)}</div>`);
-      const rows = state.sections.map(s => row(s.id, s.icon, s.name, () => `<div class="auto-chips">${live.filter(c => c.sectionId === s.id && !isSubCategory(c)).map(c => chip(c)).join("")}${subs.some(c => c.sectionId === s.id) ? `<button type="button" onclick="openCatSection('${SUBS_ROW}')">🔁 Subscriptions ›</button>` : ""}<button type="button" class="new" onclick="newCatIn('${s.id}')">+ New</button></div>`));
+      const rows = shownSections().filter(s => s.id !== SUBS_GROUP.id).map(s => row(s.id, s.icon, s.name, () => `<div class="auto-chips">${live.filter(c => shownIn(c.id, c.sectionId) === s.id && !isSubCategory(c)).map(c => chip(c)).join("")}<button type="button" class="new" onclick="newCatIn('${realSection(s.id)}', false, '${realSection(s.id) === s.id ? "" : s.id}')">+ New</button></div>`));
       return `<div class="all-cats">${rows.join("")}${subsRow}</div>`;
     }
-    function newCatIn(secId, isSub) {
+    function newCatIn(secId, isSub, group) {
       const before = document.getElementById("txSection").value, cat = document.getElementById("txCategory").value;
       populateSectionDropdown(secId);
-      if (quickAddCategoryFromTxModal(isSub)) return;
+      const had = new Set(state.categories.map(c => c.id));
+      if (quickAddCategoryFromTxModal(isSub)) {
+        const made = state.categories.find(c => !had.has(c.id));
+        if (made && group) { made.group = group; persistState(true); renderAll(); renderAutoCat(); }
+        return;
+      }
       populateSectionDropdown(before);   // cancelled: nothing changes
       if (cat) populateCategoryDropdown(cat); else clearTxCategory();
     }
@@ -5349,7 +5374,7 @@
       const kind = txAuto.manual || txAuto.showAll ? "" : missingSubKind(currentItem());
       const offer = kind ? `<div class="auto-chips"><button type="button" class="new" onclick="addSubCategory('${kind}')">+ Add "${SUB_KINDS[kind].name}"</button></div>` : "";
       if (catId) {
-        const cat = getCategoryDisplay(catId), sec = getSectionDisplay(document.getElementById("txSection").value);
+        const cat = getCategoryDisplay(catId), sec = shownGroup({ categoryId: catId, sectionId: document.getElementById("txSection").value });
         box.innerHTML = `
           <div class="got"><div><strong>✓ ${escapeHtml(cat.name)}</strong><small>${sec.icon || ""} ${escapeHtml(sec.name)}</small></div>
             <button type="button" class="mini-btn" onclick="toggleAllCats()">${txAuto.showAll ? "Close" : "Change"}</button></div>
@@ -5502,8 +5527,9 @@
         return;
       }
 
-      container.innerHTML = state.sections.map((sec, idx) => {
-        const cats = state.categories.filter(c => c.sectionId === sec.id);
+      container.innerHTML = shownSections().map(sec => {
+        const idx = state.sections.findIndex(x => x.id === sec.id), own = idx >= 0;   // Health & Care, Travel and Subscriptions are groups, not sections
+        const cats = state.categories.filter(c => shownIn(c.id, c.sectionId) === sec.id);
         const isOpen = !!mgrExpandedSections[sec.id];
         const badges =
           (sec.isCore ? `<span class="badge info">Core</span>` : "") +
@@ -5521,7 +5547,7 @@
               </div>
             </div>
             <div class="mgr-cat-list" style="display:${isOpen ? "block" : "none"};">
-              <div class="mgr-sec-actions">
+              <div class="mgr-sec-actions" style="${own ? "" : "display:none"}">
                 <button class="mini-btn" onclick="openSectionModal('${sec.id}')">Edit</button>
                 <button class="mini-btn" onclick="moveSection('${sec.id}',-1)" ${idx === 0 ? "disabled style='opacity:0.4;'" : ""}>↑ Up</button>
                 <button class="mini-btn" onclick="moveSection('${sec.id}',1)" ${idx === state.sections.length - 1 ? "disabled style='opacity:0.4;'" : ""}>↓ Down</button>
@@ -5539,7 +5565,7 @@
                   </div>
                 </div>
               `).join("") : `<div style="font-size:0.8rem;color:var(--muted);padding:4px 0;">No categories in this section.</div>`}
-              <div style="margin-top:8px;">
+              <div style="margin-top:8px;${own ? "" : "display:none"}">
                 <button class="mini-btn primary" onclick="openCategoryModal('','${sec.id}')">+ Add Category to ${escapeHtml(sec.name)}</button>
               </div>
             </div>
@@ -5615,7 +5641,7 @@
       if (!sec) return;
       const cats = state.categories.filter(c => c.sectionId === secId);
       const txCount = state.transactions.filter(t => t.sectionId === secId).length;
-      const msg = `Delete section "${sec.name}" and its ${cats.length} categor${cats.length === 1 ? "y" : "ies"}?` +
+      const msg = `Delete section "${sec.name}" and its ${cats.length} categor${cats.length === 1 ? "y" : "ies"}?\n\nThese go too: ${cats.map(c => c.name).join(", ")}` +
         (txCount > 0 ? `\n\nYour ${txCount} past transaction(s) will remain safely preserved in history.` : "");
       if (!confirm(msg)) return;
 
@@ -5674,6 +5700,7 @@
           if (budget !== getCatBudget(cat)) setCatBudget(cat.id, currentMonth, budget);
           // If moved to a new section, keep existing transactions aligned with the category's new section
           if (oldSec !== sectionId) {
+            delete cat.group;
             state.transactions.forEach(t => {
               if (t.categoryId === editId) t.sectionId = sectionId;
             });
