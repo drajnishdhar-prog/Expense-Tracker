@@ -725,10 +725,10 @@
 
     /* First screen: today's numbers + round tiles, no scrolling needed */
     .w-head {
-      height: calc(15 * var(--u)); padding-top: calc(2.6 * var(--u));
+      height: calc(15.6 * var(--u)); padding-top: calc(3.7 * var(--u));
       text-align: center; font-weight: 700; line-height: 1.2; cursor: pointer;
     }
-    .w-head .l1 { font-size: calc(5.8 * var(--u)); font-weight: 800; color: #fbbf24; }
+    .w-head .l1 { font-size: calc(5.3 * var(--u)); font-weight: 800; color: #fbbf24; }
     .w-head .l2 { white-space: nowrap; font-size: calc(4.2 * var(--u)); color: #5eead4; }
     .w-head .dot { display: inline-block; width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); vertical-align: middle; margin-right: calc(1 * var(--u)); }
     .w-row { display: flex; justify-content: center; gap: calc(1.2 * var(--u)); margin-bottom: calc(-2.9 * var(--u)); }
@@ -788,7 +788,12 @@
     /* Full-screen sheets: category picker and number pad */
     .w-sheet { position: fixed; inset: 0; z-index: 250; background: #000; color: #fff; overflow-y: auto; }
     .w-sheet.open { display: block; }
-    #watchPicker .in { width: calc(100 * var(--u)); margin: 0 auto; padding: calc(9 * var(--u)) calc(9 * var(--u)) calc(26 * var(--u)); }
+    #watchPicker .in { position: relative; width: calc(100 * var(--u)); margin: 0 auto; padding: calc(8 * var(--u)) calc(5 * var(--u)) calc(38 * var(--u)); }
+    #watchPicker .w-pill { height: calc(18 * var(--u)); min-height: 0; padding: 0 calc(6 * var(--u)); margin-bottom: calc(1.6 * var(--u)); border-radius: calc(9 * var(--u)); font-size: calc(5.8 * var(--u)); will-change: transform; }
+    #watchPicker .w-pill.cat { justify-content: flex-start; gap: calc(3 * var(--u)); }
+    #watchStop .w-pill:last-child { width: 72%; margin: 0 auto; }
+    #watchPicker .ic { flex: none; width: calc(11 * var(--u)); text-align: center; font-size: calc(8.4 * var(--u)); line-height: 1; }
+    #watchPicker .w-label { font-size: calc(4.6 * var(--u)); color: #cbd5e1; }
     #watchPicker h4 { text-align: center; font-size: calc(5 * var(--u)); margin: 0 0 calc(4 * var(--u)); }
 
     #watchPadOverlay.open { display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -1131,7 +1136,11 @@
     .pay-cards button.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
     .w-head .l3 { white-space: nowrap; font-size: calc(4.3 * var(--u)); font-weight: 800; color: #ffe14d; }
     .w-head .l3:empty { display: none; }
-    .w-head.has-card { height: calc(19.6 * var(--u)); line-height: 1.13; }
+    .w-head.has-card { height: calc(22.2 * var(--u)); padding-top: calc(4.9 * var(--u)); line-height: 1.22; }
+    .w-head.has-card ~ #watchTileGrid .w-row .w-tile { width: calc(26 * var(--u)); height: calc(26 * var(--u)); }
+    .w-head.has-card ~ #watchTileGrid .w-tile .wi { font-size: calc(8.4 * var(--u)); }
+    /* the screen stays in place: no sideways drift, no bounce at the ends */
+    body.watch-mode, .w-sheet { overscroll-behavior: none; overflow-x: hidden; touch-action: pan-y; }
     .review-line { display: block; width: 100%; margin-bottom: 12px; border-color: var(--warning); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
     .cc-face { background: linear-gradient(135deg, #0f172a 0%, #115e59 100%); color: #fff; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
     .cc-face span { display: block; font-size: .86rem; opacity: .8; }
@@ -3071,6 +3080,7 @@
             <button class="w-del-btn ${watchDeleteArmed === t.id ? "confirm" : ""}" onclick="watchDeleteTx('${t.id}')" title="Delete">${watchDeleteArmed === t.id ? "Delete?" : "✕"}</button>
           </span>
         </div>`).join("") : `<div class="w-hint">Nothing logged today</div>`;
+      curveWatchHome();
     }
 
     // Last used categories, newest first
@@ -3089,10 +3099,47 @@
       return out;
     }
 
-    function watchCatPill(cat) {
-      const sec = state.sections.find(s => s.id === cat.sectionId);
-      return `<button class="w-pill" onclick="watchPickCat('${cat.id}')"><span class="nm">${escapeHtml((sec ? sec.icon + " " : "") + cat.name)}</span></button>`;
+    // Each category has its own picture on the watch; one made by hand shows its section's
+    const CAT_ICONS = { protein: "🍗", fitness: "💪", dairy: "🥛", vegetables: "🥦", fruits_salad: "🍎", spices: "🌶️", staples: "🌾", dry_fruits: "🥜", personal_care: "🧼", ro_water: "💧",
+      emi_general: "🏦", card_interest: "💳", financial_fees: "💳", subscriptions_general: "🔁", subscriptions_fun: "🎬", rent: "🏠", telecom: "📶", electricity: "💡", clothing: "👕", tech_acc: "🔌",
+      eyewear: "👓", home_repairs: "🔧", friend_social: "🤝", travel: "🛺", outside_food: "🍛", tea_breaks: "☕", convenience: "🍪", medicine: "💊", study: "📚" };
+    function watchCatPill(c) {
+      const sec = state.sections.find(s => s.id === c.sectionId);
+      return `<button class="w-pill cat" onclick="watchPickCat('${c.id}')"><span class="ic">${CAT_ICONS[c.id] || (sec ? sec.icon : "")}</span><span class="nm">${escapeHtml(c.name)}</span></button>`;
     }
+
+    // Round list: the row in the middle is full size, rows above and below shrink so that they fit inside the circle
+    function curveWatchList() {
+      const box = document.getElementById("watchPicker");
+      if (box.classList.contains("open")) curveRows(box.querySelectorAll(".in > h4, .w-label, .w-pill"), box.clientWidth, box.clientHeight, box.scrollTop);
+    }
+    function curveWatchHome() {
+      if (document.body.classList.contains("watch-mode")) curveRows(document.querySelectorAll("#watchShell .w-body .w-label, #watchShell .w-body .w-hint, #watchShell .w-body .w-pill, #watchShell .w-body .w-tx-row"), window.innerWidth, window.innerHeight, window.scrollY);
+    }
+    function curveRows(rows, W, H, top) {
+      const round = Math.abs(W / H - 1) < 0.15, R = Math.min(W, H) / 2, mid = top + H / 2;
+      rows.forEach(el => {
+        const h = el.offsetHeight;
+        if (!h) return;
+        if (!round) { el.style.transform = el.style.opacity = ""; return; }
+        const w = el.matches(".w-pill, .w-tx-row") ? el.offsetWidth : Math.min(el.offsetWidth, R * 1.1), d = el.offsetTop + h / 2 - mid, far = Math.abs(d);
+        if (far > R + h) return;
+        let k = 1;
+        for (let n = 0; n < 6; n++) {
+          const edge = Math.min(R * .97, Math.max(h / 2, far - h / 2 + k * h));
+          k = (k + Math.min(1, Math.max(.4, (2 * Math.sqrt(R * R - edge * edge) - R * .06) / w))) / 2;
+        }
+        el.style.transform = `translateY(${(-Math.sign(d) * Math.min(far, (1 - k) * h / 2)).toFixed(1)}px) scale(${k.toFixed(3)})`;
+        el.style.opacity = (.35 + .65 * Math.min(1, Math.max(0, (k - .4) / .45))).toFixed(2);
+      });
+    }
+    (function () {
+      let waiting = false;
+      const run = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; curveWatchList(); curveWatchHome(); }); } };
+      document.getElementById("watchPicker").addEventListener("scroll", run, { passive: true });
+      window.addEventListener("scroll", run, { passive: true });
+      window.addEventListener("resize", run);
+    })();
 
     // ---- Sheets (picker / number pad). The watch's back swipe closes them. ----
     // Open screens are kept in order (list, number pad, saved…). Each one is one step in the browser's history,
@@ -3107,6 +3154,7 @@
         el.classList.toggle("open", on);
         if (on && !was) el.scrollTop = wScroll[el.id] || 0;
       });
+      if (top === "watchPicker") curveWatchList();
       const done = document.getElementById("wDone");
       if (top !== "wDone" && done.classList.contains("open")) { clearTimeout(watchDoneTimer); watchUndoFn = null; }
       done.classList.toggle("open", top === "wDone");
@@ -3171,6 +3219,7 @@
       wScroll.watchPicker = 0;
       showWatchSheet("watchPicker");
       document.getElementById("watchPicker").scrollTop = 0;
+      curveWatchList();
     }
 
     function watchPickCat(catId) {
@@ -3180,7 +3229,8 @@
       const inPicker = document.getElementById("watchPicker").classList.contains("open");
       const { wishMode, wishId } = inPicker ? watchPickCtx : {};
       const wish = wishId ? state.wishlist.find(w => w.id === wishId) : null;
-      openWatchPad(cat.sectionId, cat.id, `${wishMode ? "🛑" : (sec ? sec.icon : "")} ${cat.name}`.trim(), wish ? wish.name : cat.name, "UPI",
+      const short = cat.name.length > 17 ? cat.name.split(/ \/ |, /)[0] : cat.name;   // the top of the circle is narrow
+      openWatchPad(cat.sectionId, cat.id, `${wishMode ? "🛑" : (CAT_ICONS[cat.id] || (sec ? sec.icon : ""))} ${short}`.trim(), wish ? wish.name : cat.name, "UPI",
         { wishMode, wishId, value: wish ? String(wish.amount) : "" });
     }
 
