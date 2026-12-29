@@ -725,11 +725,11 @@
 
     /* First screen: today's numbers + round tiles, no scrolling needed */
     .w-head {
-      height: calc(14 * var(--u)); padding-top: calc(3.4 * var(--u));
+      height: calc(15 * var(--u)); padding-top: calc(2.6 * var(--u));
       text-align: center; font-weight: 700; line-height: 1.2; cursor: pointer;
     }
-    .w-head .l1 { font-size: calc(4.8 * var(--u)); color: #fbbf24; }
-    .w-head .l2 { white-space: nowrap; font-size: calc(3.8 * var(--u)); color: #5eead4; }
+    .w-head .l1 { font-size: calc(5.8 * var(--u)); font-weight: 800; color: #fbbf24; }
+    .w-head .l2 { white-space: nowrap; font-size: calc(4.2 * var(--u)); color: #5eead4; }
     .w-head .dot { display: inline-block; width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); vertical-align: middle; margin-right: calc(1 * var(--u)); }
     .w-row { display: flex; justify-content: center; gap: calc(1.2 * var(--u)); margin-bottom: calc(-2.9 * var(--u)); }
     .w-row.flat { margin-bottom: calc(1.2 * var(--u)); }
@@ -1129,9 +1129,10 @@
     .pay-cards { display: grid; gap: 8px; margin-bottom: 14px; }
     .pay-cards button { display: flex; justify-content: space-between; gap: 10px; min-height: 48px; align-items: center; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
     .pay-cards button.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-    .w-head .l3 { white-space: nowrap; font-size: calc(3.8 * var(--u)); color: #fca5a5; }
+    .w-head .l3 { white-space: nowrap; font-size: calc(4.3 * var(--u)); font-weight: 800; color: #ffe14d; }
     .w-head .l3:empty { display: none; }
-    .w-head.has-card { height: calc(19 * var(--u)); }
+    .w-head.has-card { height: calc(19.6 * var(--u)); line-height: 1.13; }
+    .review-line { display: block; width: 100%; margin-bottom: 12px; border-color: var(--warning); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
     .cc-face { background: linear-gradient(135deg, #0f172a 0%, #115e59 100%); color: #fff; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
     .cc-face span { display: block; font-size: .86rem; opacity: .8; }
     .cc-face b { display: block; font-size: 2.1rem; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -1189,7 +1190,8 @@
     body.dark .tx-first { background: rgba(16,185,129,.16); color: #6ee7b7; }
     body.dark .tx-first.bad { background: rgba(239,68,68,.18); color: #fca5a5; }
     .tx-first:empty { display: none; }
-    .tx-think { font-size: .86rem; font-weight: 600; color: var(--danger); margin: 0 0 12px; }
+    .tx-think { font-size: .95rem; font-weight: 700; line-height: 1.4; color: #b91c1c; background: var(--danger-bg); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+    body.dark .tx-think { background: rgba(239,68,68,.18); color: #fca5a5; }
     .tx-think:empty { display: none; }
     .mm-note { font-size: .92rem; font-weight: 600; margin: 4px 0 10px; }
     .mm-note.bad { color: var(--danger); }
@@ -1426,6 +1428,7 @@
 
       <!-- All Active Sections Rendered Dynamically -->
       <div class="sec-tools"><span id="secTitle">Sections</span><button class="mini-btn" id="secAllBtn" onclick="toggleAllSections()">Open all</button></div>
+      <button type="button" class="card review-line" id="reviewLine" onclick="openReview()" style="display:none"></button>
       <div id="sectionsContainer"></div>
       </div>
     </section>
@@ -1987,6 +1990,25 @@
         <button type="button" class="icon-btn" onclick="closeBills()" aria-label="Close">✕</button>
       </div>
       <div id="billsList"></div>
+    </div>
+  </div>
+
+  <!-- This item usually belongs in another category -->
+  <div class="modal-backdrop" id="wrongModal">
+    <div class="modal stop-box">
+      <h2 style="margin:0 0 6px;">Check the category</h2>
+      <p id="wrText"></p>
+      <button type="button" class="btn" id="wrMove" onclick="wrongMove()"></button>
+      <button type="button" class="btn secondary" id="wrKeep" onclick="wrongKeep()"></button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Check the category</h3>
+        <button type="button" class="icon-btn" onclick="closeReview()" aria-label="Close">✕</button>
+      </div>
+      <div id="reviewList"></div>
     </div>
   </div>
 
@@ -2987,14 +3009,14 @@
       const money = planFor(nowYM);
       if (money.short >= 1) {
         headEl.textContent = `Need ${formatINR(money.short)}`;
-        headEl.style.color = "#f87171";
+        headEl.style.color = "#ff5a5a";
         leftEl.textContent = "Only food and bills now" + (dueList.length ? ` 🔔${dueList.length}` : "");
-        leftEl.style.color = "#fca5a5";
+        leftEl.style.color = "#ffffff";
       } else if (money.income) {
         headEl.textContent = `${formatINR(money.open)} left`;
         headEl.style.color = "#4ade80";
         leftEl.textContent = (money.today < 0 ? `Today over by ${formatINR(-money.today)}` : `Spend up to ${formatINR(money.today)} today`) + (dueList.length ? ` 🔔${dueList.length}` : "");
-        leftEl.style.color = "#bbf7d0";
+        leftEl.style.color = "#ffffff";
       }
       const cd = cardDue();
       document.getElementById("wCardDue").textContent = [cd.due ? `${cd.loan ? "Card" : "💳 Card due"} ${formatINR(cd.due)}` : "", cd.loan ? `Loan ${formatINR(cd.loan)}` : ""].filter(Boolean).join(" · ");
@@ -3368,6 +3390,7 @@
       const modes = ["UPI", "Cash", "Card"];
       watchPadCtx.mode = modes[(modes.indexOf(watchPadCtx.mode) + 1) % modes.length];
       buzz(10);
+      if (watchPadCtx.mode === "Card" && cardDue().due) { buzz([300, 100, 300]); showToast(`Card due ${formatINR(cardDue().due)}. Do not use it`, 3000); }
       wpRefresh();
     }
 
@@ -3418,11 +3441,13 @@
     }
 
     // Coming back to the phone app after a while: Overview of this month first, unless a form or a field is in use
-    let awayAt = 0;
+    let awayAt = 0, choosingFile = false;
+    document.addEventListener("click", e => { if (e.target.closest && e.target.closest("input[type=file]")) choosingFile = true; }, true);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { awayAt = Date.now(); return; }
       const away = awayAt ? Date.now() - awayAt : 0, f = document.activeElement;
-      if (away < 20000 || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
+      if (choosingFile) { choosingFile = false; return; }
+      if (!away || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
       if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
       if (budgetDirty) return;
       currentMonth = getLocalYearMonth(new Date());
@@ -3531,7 +3556,7 @@
       const emi = emiSections(), coreIds = getCoreSectionIds(), spentBy = {}, txs = getMonthTransactions(ym);
       const add = l => l.reduce((a, t) => a + (Number(t.amount) || 0), 0);
       txs.forEach(t => { spentBy[t.categoryId] = (spentBy[t.categoryId] || 0) + (Number(t.amount) || 0); });
-      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId))), emotion: emotionSpend(ym).total, billsDue: 0, billsLater: 0, bills: [], later: [], skipped: [], food: 0, aside: 0 };
+      const p = { ym, now, income: add(getMonthIncome(ym)), spent: add(txs), emi: add(txs.filter(t => emi.includes(t.sectionId) || t.categoryId === "financial_fees")), emotion: emotionSpend(ym).total, billsDue: 0, billsLater: 0, bills: [], later: [], skipped: [], food: 0, aside: 0 };
       p.left = p.income - p.spent;
       if (now) {
         // Bills not paid yet: from the reminder, else the budget, else (EMIs and rent) what was paid last month
@@ -3871,7 +3896,7 @@
       const past = [1, 2, 3].map(i => planFor(getLocalYearMonth(new Date(y, mo - 1 - i, 1)))).filter(x => x.spent || x.income);
       const rows = [];
       if (p.now) rows.push(row("Keep aside every month", "For credit card and savings", p.aside ? formatINR(p.aside) : "", "", `<button type="button" class="mini-btn" onclick="setAside()">${p.aside ? "Change" : "+ Set"}</button>`));
-      if (p.emi) rows.push(row("EMIs paid", p.income ? `${Math.round(p.emi / p.income * 100)}% of this month's income` : "", formatINR(p.emi)));
+      if (p.emi) rows.push(row("EMIs, interest and fees", p.income ? `${Math.round(p.emi / p.income * 100)}% of this month's income` : "", formatINR(p.emi)));
       if (p.emotion) rows.push(row("Emotional spending", "Entries you marked as Emotion", formatINR(p.emotion)));
       if (p.now && k.on) rows.push(row("Days within budget", `In a row. Your best is ${k.best}`, `${k.run} day${k.run === 1 ? "" : "s"}`));
       if (p.now && p.skipped.length) rows.push(row("Skipped or closed bills", "", "", "", `<button type="button" class="mini-btn" onclick="billsOpen.off = true; openBills()">See ${p.skipped.length}</button>`));
@@ -4111,13 +4136,30 @@
         </div>`;
     }
 
+    // Only the place on the screen changes. Each category keeps its own section for budgets, alerts and sync.
+    const SUBS_GROUP = { id: "subs", name: "Subscriptions", icon: "🔁", color: "#0891b2" };
+    function shownIn(catId, sectionId) {
+      const c = state.categories.find(x => x.id === catId);
+      if (catId === "financial_fees") return emiSections()[0] || sectionId;
+      if (c && isSubCategory(c) && !state.sections.some(x => /subscription/i.test(x.name))) return SUBS_GROUP.id;
+      return sectionId;
+    }
+    function shownSections() {
+      const list = state.sections.slice();
+      if (state.categories.some(c => shownIn(c.id, c.sectionId) === SUBS_GROUP.id)) {
+        const at = list.findIndex(x => x.id === "non_essential");
+        list.splice(at < 0 ? list.length : at, 0, SUBS_GROUP);
+      }
+      return list;
+    }
+
     function renderDashboard() {
       const txs = getMonthTransactions();
       const todayStr = getLocalDateStr();
       const coreIds = getCoreSectionIds();
 
       const catTotals = {};
-      const secTotals = {};
+      const secTotals = {}, shownTotals = {};
       let todayTotal = 0;
       let grandTotal = 0;
 
@@ -4125,6 +4167,8 @@
         const amt = Number(t.amount) || 0;
         catTotals[t.categoryId] = (catTotals[t.categoryId] || 0) + amt;
         secTotals[t.sectionId] = (secTotals[t.sectionId] || 0) + amt;
+        const at = shownIn(t.categoryId, t.sectionId);
+        shownTotals[at] = (shownTotals[at] || 0) + amt;
         grandTotal += amt;
         if (t.date === todayStr) todayTotal += amt;
       });
@@ -4191,9 +4235,13 @@
       bigEl.classList.toggle("bad", !!ovIncome && ovLeft < 0);
       document.getElementById("ovTodayBox").style.display = isNow ? "" : "none";
       document.getElementById("ovToday").textContent = formatINR(todayTotal);
-      document.getElementById("ovLeft").textContent = plan.today === null || plan.today === undefined ? "Add income" : plan.today < 0 ? `₹0, over by ${formatINR(-plan.today)}` : formatINR(plan.today);
+      document.getElementById("ovLeft").textContent = plan.today === null || plan.today === undefined ? "Add income" : plan.short >= 1 ? "Only needed food" : plan.today < 0 ? `₹0, over by ${formatINR(-plan.today)}` : formatINR(plan.today);
       document.getElementById("secTitle").textContent = grandTotal ? `Where ${formatINR(grandTotal)} went` : "Sections";
-      document.getElementById("secAllBtn").textContent = state.sections.some(x => !isSecClosed(x.id)) ? "Close all" : "Open all";
+      document.getElementById("secAllBtn").textContent = shownSections().some(x => !isSecClosed(x.id)) ? "Close all" : "Open all";
+
+      const wrong = wrongEntries().length, line = document.getElementById("reviewLine");
+      line.style.display = wrong ? "" : "none";
+      line.textContent = `${wrong} ${wrong === 1 ? "item" : "items"} may be in the wrong category ›`;
 
       renderBackupBanner();
       renderRemindersBanner();
@@ -4205,15 +4253,15 @@
       const activeCatIds = new Set(state.categories.map(c => c.id));
 
       const container = document.getElementById("sectionsContainer");
-      let sectionsHtml = state.sections.map(sec => {
-        const cats = state.categories.filter(c => c.sectionId === sec.id);
-        const spent = secTotals[sec.id] || 0;
+      let sectionsHtml = shownSections().map(sec => {
+        const cats = state.categories.filter(c => shownIn(c.id, c.sectionId) === sec.id);
+        const spent = shownTotals[sec.id] || 0;
         const budget = cats.reduce((s, c) => s + getCatBudget(c), 0);
         const isCollapsed = isSecClosed(sec.id);
 
         // Also capture any archived categories that still have transactions in this active section for this month
         const archivedCatIdsInSec = [...new Set(
-          txs.filter(t => t.sectionId === sec.id && !activeCatIds.has(t.categoryId)).map(t => t.categoryId)
+          txs.filter(t => shownIn(t.categoryId, t.sectionId) === sec.id && !activeCatIds.has(t.categoryId)).map(t => t.categoryId)
         )];
 
         const rowsHtml = cats.map(c => {
@@ -4234,7 +4282,7 @@
           }
 
           return `
-            <div class="cat-row" onclick="openModalWithPreset('${sec.id}','${c.id}','','')" style="cursor:pointer;">
+            <div class="cat-row" onclick="openModalWithPreset('${c.sectionId}','${c.id}','','')" style="cursor:pointer;">
               <div class="cat-top">
                 <div>
                   <span class="cat-name">${escapeHtml(c.name)}</span>
@@ -4335,8 +4383,8 @@
     }
 
     function toggleAllSections() {
-      const anyOpen = state.sections.some(s => !isSecClosed(s.id));
-      state.sections.forEach(s => { collapsedSections[s.id] = anyOpen; });
+      const anyOpen = shownSections().some(s => !isSecClosed(s.id));
+      shownSections().forEach(s => { collapsedSections[s.id] = anyOpen; });
       collapsedSections["__archived__"] = anyOpen;
       saveSecOpen();
       renderDashboard();
@@ -4641,10 +4689,10 @@
       });
 
       // Monthly Outflow by Section (Dynamic + Archived if present in this month)
-      const secLabels = state.sections.map(s => s.name);
-      const secColors = state.sections.map(s => s.color);
-      const secSums = state.sections.map(sec =>
-        txs.filter(t => t.sectionId === sec.id).reduce((s, t) => s + (Number(t.amount) || 0), 0)
+      const secLabels = shownSections().map(s => s.name);
+      const secColors = shownSections().map(s => s.color);
+      const secSums = shownSections().map(sec =>
+        txs.filter(t => shownIn(t.categoryId, t.sectionId) === sec.id).reduce((s, t) => s + (Number(t.amount) || 0), 0)
       );
       const activeSecIds = new Set(state.sections.map(s => s.id));
       const archivedSum = txs.filter(t => !activeSecIds.has(t.sectionId)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
@@ -4978,6 +5026,55 @@
       if (g[1] && g[0].score < g[1].score * 1.5) return null;
       return g[0].cat;
     }
+    let wrongCat = null;
+    function wrongMove() {
+      document.getElementById("wrongModal").classList.remove("open");
+      if (wrongCat) setTxCategory(wrongCat.sectionId, wrongCat.id, true);
+      document.getElementById("txForm").requestSubmit();
+    }
+    function wrongKeep() {
+      document.getElementById("wrongModal").classList.remove("open");
+      keepCategory();
+      document.getElementById("txForm").requestSubmit();
+    }
+    // Entries of the open month that clearly belong elsewhere, same item together
+    function wrongEntries() {
+      const by = new Map();
+      getMonthTransactions().forEach(t => {
+        const to = state.categories.some(c => c.id === t.categoryId) && betterCategory((t.note || "").trim(), t.categoryId);
+        if (!to) return;
+        const k = t.note.trim().toLowerCase() + "|" + t.categoryId, x = by.get(k) || { k, note: t.note.trim(), from: t.categoryId, to, sum: 0, ids: [] };
+        x.sum += Number(t.amount) || 0;
+        x.ids.push(t.id);
+        by.set(k, x);
+      });
+      return [...by.values()].sort((a, b) => b.sum - a.sum);
+    }
+    function openReview() { renderReview(); document.getElementById("reviewModal").classList.add("open"); }
+    function closeReview() { document.getElementById("reviewModal").classList.remove("open"); }
+    function renderReview() {
+      document.getElementById("reviewList").innerHTML = wrongEntries().map((x, i) => `<div class="bl-row"><div><span>${escapeHtml(x.note)}</span><small>${escapeHtml(getCategoryDisplay(x.from).name)} → <b>${escapeHtml(x.to.name)}</b>${x.ids.length > 1 ? ` · ${x.ids.length} entries` : ""}</small></div><b>${formatINR(x.sum)}</b>
+        <div class="bl-btns"><button type="button" class="mini-btn primary" onclick="reviewMove(${i})">Move</button><button type="button" class="mini-btn" onclick="reviewKeep(${i})">Keep here</button></div></div>`).join("") || `<p class="cc-tip">All entries look right.</p>`;
+    }
+    function reviewDone() {
+      renderAll();
+      renderReview();
+      if (!wrongEntries().length) { closeReview(); showToast("All entries look right"); }
+    }
+    function reviewMove(i) {
+      const x = wrongEntries()[i];
+      if (!x) return;
+      state.transactions.forEach(t => { if (x.ids.includes(t.id)) { t.categoryId = x.to.id; t.sectionId = x.to.sectionId; } });
+      persistState(true);
+      reviewDone();
+    }
+    function reviewKeep(i) {
+      const x = wrongEntries()[i], k = keptChoices();
+      if (!x) return;
+      k[x.k] = 1;
+      try { localStorage.setItem(KEEP_KEY, JSON.stringify(k)); } catch (e) {}
+      reviewDone();
+    }
     function keepCategory() {
       const k = keptChoices();
       k[currentItem().toLowerCase() + "|" + document.getElementById("txCategory").value] = 1;
@@ -5014,7 +5111,11 @@
       const card = document.getElementById("txMode").value === "Card";
       el.textContent = "";
       if (document.getElementById("txId").value || !card) return;
-      const p = planFor(ym), cat = state.categories.find(c => c.id === catId);
+      const p = planFor(ym), cat = state.categories.find(c => c.id === catId), due = cardDue().due;
+      if (due) {
+        el.textContent = `Card due ${formatINR(due)}. No card spending until it is paid off.`;
+        return;
+      }
       if (p.short >= 1) {
         el.textContent = `You already spent ${formatINR(p.short)} more than this month's income. ${card ? "Paying by card adds to your debt." : "Can this wait?"}`;
         return;
@@ -5171,15 +5272,11 @@
       const offer = kind ? `<div class="auto-chips"><button type="button" class="new" onclick="addSubCategory('${kind}')">+ Add "${SUB_KINDS[kind].name}"</button></div>` : "";
       if (catId) {
         const cat = getCategoryDisplay(catId), sec = getSectionDisplay(document.getElementById("txSection").value);
-        const item = currentItem();
-        const better = betterCategory(item, catId);
         box.innerHTML = `
           <div class="got"><div><strong>✓ ${escapeHtml(cat.name)}</strong><small>${sec.icon || ""} ${escapeHtml(sec.name)}</small></div>
             <button type="button" class="mini-btn" onclick="toggleAllCats()">${txAuto.showAll ? "Close" : "Change"}</button></div>
           ${txAuto.showAll ? allCatsHtml(catId) : ""}
-          ${offer}
-          ${better ? `<div class="nudge"><span><b>${escapeHtml(item)}</b> usually goes in <b>${escapeHtml(better.name)}</b>.</span>
-            <span class="nb"><button type="button" class="mini-btn primary" onclick="pickAutoCat('${better.id}')">Move there</button><button type="button" class="mini-btn" onclick="keepCategory()">Keep</button></span></div>` : ""}`;
+          ${offer}`;
         return;
       }
       const list = txAuto.options.length ? txAuto.options.map(o => o.cat) : (typed ? watchRecentCats(5) : []);
@@ -5253,6 +5350,16 @@
       if (!categoryId) {
         if (!txAuto.showAll) toggleAllCats();
         return showToast("Pick a category once, next time it fills itself", 3500);
+      }
+
+      const right = betterCategory(note, categoryId);
+      if (right) {
+        wrongCat = right;
+        document.getElementById("wrText").innerHTML = `<b>${escapeHtml(note)}</b> usually goes in <b>${escapeHtml(right.name)}</b>.`;
+        document.getElementById("wrMove").textContent = `Move to ${right.name}`;
+        document.getElementById("wrKeep").textContent = `Keep in ${getCategoryDisplay(categoryId).name}`;
+        document.getElementById("wrongModal").classList.add("open");
+        return;
       }
 
       const stop = !id && amount > SMALL_SPEND && !stopPassed && !pendingWishId && txFeel !== "need" && isExtraSpend(sectionId, categoryId) ? stopReason(categoryId, amount) : null;
@@ -6445,7 +6552,7 @@
       paintTheme();
     }
 
-    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal", "billsModal"].forEach(modalId => {
+    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal", "billsModal", "wrongModal", "reviewModal"].forEach(modalId => {
       document.getElementById(modalId).addEventListener("click", (e) => {
         if (e.target.id === modalId) e.target.classList.remove("open");
       });
