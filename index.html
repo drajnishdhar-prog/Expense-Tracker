@@ -1182,11 +1182,21 @@
     .ov .ln.res b.bad { color: #ff7070; }
     #ovBillsRow small { display: block; font-size: .8rem; opacity: .75; line-height: 1.4; margin-top: 2px; }
     #ovBillsRow small:empty { display: none; }
-    .pay-bar { position: fixed; z-index: 90; left: 16px; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; display: none; gap: 8px; padding: 8px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(15,23,42,.28); }
-    .pay-bar.on { display: flex; }
-    .pay-bar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 13px; background: #15803d; color: #fff; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
-    .pay-bar button { flex: none; width: 48px; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
-    body.watch-mode .pay-bar { display: none; }
+    .paid-box { text-align: center; }
+    .paid-tick { width: 56px; height: 56px; margin: 6px auto 10px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); }
+    .paid-tick svg { width: 30px; height: 30px; }
+    .paid-t { font-weight: 600; color: var(--muted); }
+    .paid-amt { font-size: 2.2rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .paid-item { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .paid-note { font-size: .9rem; font-weight: 600; color: var(--danger); }
+    .paid-note:empty { display: none; }
+    .paid-box .pay-go { display: flex; align-items: center; justify-content: center; min-height: 58px; margin: 18px 0 10px; border-radius: 14px; background: #5f259f; color: #fff; font-size: 1.1rem; font-weight: 700; text-decoration: none; }
+    .paid-box .pay-go:active { background: #4c1d80; }
+    .paid-box .btn { width: 100%; min-height: 52px; }
+    /* while a form is open, only the form moves; the page behind stays still */
+    html:has(.modal-backdrop.open) { overflow: hidden; }
+    .modal-backdrop { overscroll-behavior: contain; touch-action: none; }
+    .modal-backdrop .modal { overscroll-behavior: contain; touch-action: pan-y; }
     .buy-bar { display: flex; gap: 8px; margin-bottom: 12px; }
     .buy-in { flex: 1; min-height: 54px; padding: 0 18px; border: 2px solid var(--primary); border-radius: 16px; background: var(--surface); color: var(--muted); font: inherit; font-size: 1.05rem; text-align: left; cursor: pointer; }
     .buy-mic { flex: none; width: 54px; height: 54px; border: 0; border-radius: 16px; background: var(--primary); color: var(--on-primary); cursor: pointer; }
@@ -2139,10 +2149,17 @@
   </div>
 
   <div class="toast" id="toast">Saved!</div>
-  <!-- After a UPI entry is saved: one tap to the payment app. It opens the app only; no amount or data is sent. -->
-  <div class="pay-bar" id="payBar">
-    <a id="payGo" href="intent://#Intent;scheme=phonepe;package=com.phonepe.app;end" onclick="setTimeout(hidePayBar, 1500)">Pay in PhonePe</a>
-    <button type="button" onclick="hidePayBar()" aria-label="Close">✕</button>
+  <!-- After a UPI entry is saved: the sheet stays, with one tap to the payment app. It opens the app only; no amount or data is sent. -->
+  <div class="modal-backdrop" id="paidModal">
+    <div class="modal paid-box">
+      <div class="paid-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="paid-t">Saved</div>
+      <div class="paid-amt" id="paidAmt"></div>
+      <div class="paid-item" id="paidItem"></div>
+      <div class="paid-note" id="paidNote"></div>
+      <a class="pay-go" id="payGo" href="intent://#Intent;scheme=phonepe;package=com.phonepe.app;end" onclick="setTimeout(hidePaid, 1500)">Pay in PhonePe</a>
+      <button type="button" class="btn secondary" onclick="hidePaid()">Done</button>
+    </div>
   </div>
 
   <script>
@@ -3507,6 +3524,7 @@
       if (document.hidden) { awayAt = Date.now(); return; }
       const away = awayAt ? Date.now() - awayAt : 0, f = document.activeElement;
       if (choosingFile) { choosingFile = false; return; }
+      hidePaid();   // back from paying: nothing left to do here
       if (!away || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
       if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
       if (budgetDirty) return;
@@ -4859,16 +4877,23 @@
         : p.today < 0 ? `Over today by ${formatINR(-p.today)}. Stop for today.` : `You can spend ${formatINR(p.today)} today`;
     }
     const SMALL_SPEND = 50; // up to this amount the line above is enough; the full stop is for bigger ones
-    let payBarTimer = null;
-    function showPayBar() {
-      if (!/Android/i.test(navigator.userAgent)) return;
-      document.getElementById("payBar").classList.add("on");
-      clearTimeout(payBarTimer);
-      payBarTimer = setTimeout(hidePayBar, 30000);
+    // True when the sheet is shown; other phones and tablets get the usual short message
+    function showPaid(amount, item, catId, date) {
+      if (!/Android/i.test(navigator.userAgent)) return false;
+      const al = budgetAlert(catId, date);
+      document.getElementById("paidAmt").textContent = formatINR(amount);
+      document.getElementById("paidItem").textContent = item || getCategoryDisplay(catId).name;
+      document.getElementById("paidNote").textContent = al ? al.text : "";
+      document.getElementById("paidModal").classList.add("open");
+      return true;
     }
-    function hidePayBar() { clearTimeout(payBarTimer); document.getElementById("payBar").classList.remove("on"); }
+    function hidePaid() {
+      const m = document.getElementById("paidModal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
+      setTimeout(matchBackSteps, 0);
+    }
     function openAddModal() {
-      hidePayBar();
       if (!state.sections.length) {
         showToast("Create a section first");
         openSetting("sections");
@@ -5492,8 +5517,7 @@
           date, sectionId, categoryId, amount, note, mode, ...extra
         });
         if (pendingWishId) setWishStatus(pendingWishId, "bought");
-        toastLogged(`Logged ${formatINR(amount)}`, categoryId, date);
-        if (mode === "UPI" && date === getLocalDateStr()) showPayBar();
+        if (!(mode === "UPI" && date === getLocalDateStr() && showPaid(amount, note, categoryId, date))) toastLogged(`Logged ${formatINR(amount)}`, categoryId, date);
       }
       pendingWishId = "";
 
@@ -6658,7 +6682,7 @@
       paintTheme();
     }
 
-    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal", "billsModal", "wrongModal", "reviewModal"].forEach(modalId => {
+    ["txModal", "secModal", "catModal", "remModal", "payModal", "incomeModal", "tileModal", "emiModal", "stopModal", "cardsModal", "cardPayModal", "billsModal", "wrongModal", "reviewModal", "paidModal"].forEach(modalId => {
       document.getElementById(modalId).addEventListener("click", (e) => {
         if (e.target.id === modalId) e.target.classList.remove("open");
       });
