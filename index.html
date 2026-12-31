@@ -3524,11 +3524,7 @@
       if (document.hidden) { awayAt = Date.now(); clearTimeout(payTimer); return; }
       const away = awayAt ? Date.now() - awayAt : 0, f = document.activeElement;
       if (choosingFile) { choosingFile = false; return; }
-      if (payTimer && away < 3000) {   // thrown back at once, e.g. by a phone routine: keep the button
-        payTimer = null;
-        document.getElementById("paidNote").textContent = "PhonePe opened, but the phone came back here.";
-        return;
-      }
+      if (payTimer && away < 3000) return openPayStore();   // it only flashed
       hidePaid();   // back from paying: nothing left to do here
       if (!away || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
       if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
@@ -4899,13 +4895,14 @@
       const note = document.getElementById("paidNote");
       note.textContent = "";
       clearTimeout(payTimer);
-      payTimer = setTimeout(() => {
-        if (document.hasFocus()) location.href = "intent://details?id=com.phonepe.app#Intent;scheme=market;package=com.android.vending;end";   // no focus: the phone is asking something, leave it alone
-        payTimer = setTimeout(() => {
-          payTimer = null;
-          note.textContent = "This phone did not open any app. Your entry is saved.";
-        }, 2500);
-      }, 1800);
+      payTimer = setTimeout(() => { if (document.hasFocus()) openPayStore(); else payTimer = null; }, 1800);
+    }
+    // A closed PhonePe only flashes on the screen and goes away again: open its Play Store page, "Open" there starts it
+    function openPayStore() {
+      clearTimeout(payTimer);
+      payTimer = null;
+      document.getElementById("paidNote").textContent = "PhonePe was closed. Tap Open in Play Store.";
+      location.href = "intent://details?id=com.phonepe.app#Intent;scheme=market;package=com.android.vending;end";
     }
     function hidePaid() {
       clearTimeout(payTimer);
