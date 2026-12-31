@@ -2924,7 +2924,7 @@
       if (view && view.id === "view-settings" && view.classList.contains("detail") && window.innerWidth < 900)
         steps.push(() => { view.classList.remove("detail"); window.scrollTo(0, 0); });
       if (b.contains("watch-mode") && !startedAsWatch && enteredWatch) steps.push(() => toggleWatchMode(false));
-      document.querySelectorAll(".modal-backdrop.open").forEach(m => steps.push(() => m.classList.remove("open")));
+      document.querySelectorAll(".modal-backdrop.open:not(#paidModal)").forEach(m => steps.push(() => m.classList.remove("open")));
       return steps;
     }
     // Keeps the browser's history exactly as deep as the number of open steps
@@ -4892,18 +4892,19 @@
       document.getElementById("paidModal").classList.add("open");
       return true;
     }
-    // Nothing on the page may change while the phone is opening PhonePe (a history step then can cancel it).
-    const PAY_LINKS = ["intent://#Intent;scheme=phonepe;package=com.phonepe.app;end", "phonepe://"];
+    // One tap is enough: if the link does nothing, the other way is tried by itself, then one plain message.
     let payTimer = null;
     function payTapped() {
-      document.getElementById("paidNote").textContent = "";
+      const note = document.getElementById("paidNote");
+      note.textContent = "";
       clearTimeout(payTimer);
       payTimer = setTimeout(() => {
-        payTimer = null;
-        const go = document.getElementById("payGo");
-        document.getElementById("paidNote").textContent = "PhonePe did not open. Tap once more.";
-        go.setAttribute("href", PAY_LINKS[go.getAttribute("href") === PAY_LINKS[0] ? 1 : 0]);   // the other way of opening it
-      }, 3000);
+        if (document.hasFocus()) location.href = "phonepe://";   // no focus: the phone is asking something, leave it alone
+        payTimer = setTimeout(() => {
+          payTimer = null;
+          note.textContent = "Your entry is saved. Please open PhonePe yourself.";
+        }, 2000);
+      }, 1200);
     }
     function hidePaid() {
       clearTimeout(payTimer);
