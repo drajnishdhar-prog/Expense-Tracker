@@ -2157,7 +2157,7 @@
       <div class="paid-amt" id="paidAmt"></div>
       <div class="paid-item" id="paidItem"></div>
       <div class="paid-note" id="paidNote"></div>
-      <a class="pay-go" id="payGo" href="intent://#Intent;scheme=phonepe;launchFlags=0x14000000;package=com.phonepe.app;end" onclick="setTimeout(hidePaid, 1500)">Pay in PhonePe</a>
+      <a class="pay-go" id="payGo" href="intent://#Intent;scheme=phonepe;package=com.phonepe.app;end" onclick="payTapped()">Pay in PhonePe</a>
       <button type="button" class="btn secondary" onclick="hidePaid()">Done</button>
     </div>
   </div>
@@ -3521,9 +3521,14 @@
     let awayAt = 0, choosingFile = false;
     document.addEventListener("click", e => { if (e.target.closest && e.target.closest("input[type=file]")) choosingFile = true; }, true);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { awayAt = Date.now(); return; }
+      if (document.hidden) { awayAt = Date.now(); clearTimeout(payTimer); return; }
       const away = awayAt ? Date.now() - awayAt : 0, f = document.activeElement;
       if (choosingFile) { choosingFile = false; return; }
+      if (payTimer && away < 3000) {   // thrown back at once, e.g. by a phone routine: keep the button
+        payTimer = null;
+        document.getElementById("paidNote").textContent = "PhonePe opened, but the phone came back here.";
+        return;
+      }
       hidePaid();   // back from paying: nothing left to do here
       if (!away || document.body.classList.contains("watch-mode") || document.querySelector(".modal-backdrop.open")) return;
       if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
@@ -4887,7 +4892,22 @@
       document.getElementById("paidModal").classList.add("open");
       return true;
     }
+    // Nothing on the page may change while the phone is opening PhonePe (a history step then can cancel it).
+    const PAY_LINKS = ["intent://#Intent;scheme=phonepe;package=com.phonepe.app;end", "phonepe://"];
+    let payTimer = null;
+    function payTapped() {
+      document.getElementById("paidNote").textContent = "";
+      clearTimeout(payTimer);
+      payTimer = setTimeout(() => {
+        payTimer = null;
+        const go = document.getElementById("payGo");
+        document.getElementById("paidNote").textContent = "PhonePe did not open. Tap once more.";
+        go.setAttribute("href", PAY_LINKS[go.getAttribute("href") === PAY_LINKS[0] ? 1 : 0]);   // the other way of opening it
+      }, 3000);
+    }
     function hidePaid() {
+      clearTimeout(payTimer);
+      payTimer = null;
       const m = document.getElementById("paidModal");
       if (!m.classList.contains("open")) return;
       m.classList.remove("open");
